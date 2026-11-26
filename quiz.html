@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Pulse - Frontend Knowledge Check</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --accent: #f472b6;
+            --accent-dark: #be185d;
+            --accent-hover: #9d174d;
+            --accent-soft: #21131a;
+            --surface: #18181b;
+            --surface-border: #27272a;
+        }
+
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bg-custom-black {
+            background-color: #000000;
+        }
+
+        .text-purple-custom {
+            color: var(--accent);
+        }
+
+        .btn-purple-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-purple-custom:hover {
+            background-color: var(--accent-hover);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(244, 114, 182, 0.35);
+        }
+
+        .quiz-card {
+            background: linear-gradient(145deg, #21171e, var(--surface));
+            border: 1px solid var(--surface-border);
+            border-radius: 1rem;
+        }
+
+        .option-btn {
+            background-color: #0f0f0f;
+            border: 1px solid var(--surface-border);
+            color: #ffffff;
+            text-align: left;
+            padding: 1rem 1.25rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background-color: var(--accent-soft);
+            color: #ffffff;
+        }
+
+        .option-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .option-btn.correct {
+            background-color: #15803d !important;
+            border-color: #22c55e !important;
+            color: #ffffff !important;
+        }
+
+        .option-btn.incorrect {
+            background-color: #991b1b !important;
+            border-color: #ef4444 !important;
+            color: #ffffff !important;
+        }
+
+        .progress {
+            background-color: #27272a;
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+            transition: width 0.3s ease;
+        }
+
+        .timer-badge {
+            background-color: var(--accent-soft);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-dark bg-custom-black border-bottom border-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-purple-custom fs-4" href="#">
+                <i class="bi bi-patch-question"></i> QuizPulse
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-dark border border-secondary text-secondary">Topic: Web Development</span>
+                <a href="index.html" class="btn btn-outline-light btn-sm"><i
+                        class="bi bi-arrow-left"></i> Portfolio</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Quiz Container -->
+    <main class="container my-auto py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+
+                <!-- Quiz Screen -->
+                <div id="quiz-screen" class="quiz-card p-4 p-md-5 shadow-lg">
+                    <!-- Quiz Header Details -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span id="question-count" class="text-secondary fw-semibold">Question 1 of 4</span>
+                        <span id="timer" class="badge timer-badge px-3 py-2 fs-6">
+                            <i class="bi bi-clock me-1"></i> <span id="time-left">15</span>s
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress mb-4">
+                        <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 25%"></div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h4 id="question-text" class="text-white mb-4 fw-bold">Loading Question...</h4>
+
+                    <!-- Answer Options -->
+                    <div id="options-container" class="d-grid gap-3 mb-4">
+                        <!-- Dynamic Buttons inserted by JS -->
+                    </div>
+
+                    <!-- Actions Footer -->
+                    <div class="d-flex justify-content-between align-items-center border-top border-dark pt-3">
+                        <span id="score-tracker" class="text-secondary small">Score: 0</span>
+                        <button id="next-btn" class="btn btn-purple-custom px-4 fw-semibold" onclick="nextQuestion()"
+                            disabled>Next Question <i class="bi bi-arrow-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Score / Result Screen (Hidden by default) -->
+                <div id="result-screen" class="quiz-card p-4 p-md-5 text-center shadow-lg d-none">
+                    <div class="mb-3">
+                        <i id="result-icon" class="bi bi-trophy text-purple-custom display-1"></i>
+                    </div>
+                    <h2 class="text-white fw-bold mb-2">Quiz Completed!</h2>
+                    <p class="text-secondary mb-4">Here is how you performed on frontend fundamentals:</p>
+
+                    <div class="bg-dark p-4 rounded border border-secondary mb-4">
+                        <h1 id="final-score" class="display-3 fw-bold text-purple-custom">0 / 4</h1>
+                        <p id="feedback-text" class="text-light mb-0">Keep practicing!</p>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <button onclick="restartQuiz()" class="btn btn-purple-custom px-4 py-2 fw-semibold"><i
+                                class="bi bi-arrow-counterclockwise"></i> Try Again</button>
+                        <a href="index.html" class="btn btn-outline-light px-4 py-2 fw-semibold">Back to
+                            Portfolio</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-top border-dark py-3 bg-custom-black text-center text-secondary small">
+        <p class="mb-0">&copy; 2026 QuizPulse. Built by Iyamu Mitchelle.</p>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Quiz Logic JavaScript -->
+    <script>
+        const questions = [
+            {
+                question: "Which HTML5 tag is used to specify a footer for a document or section?",
+                options: ["bottom", "footer", "section", "aside"],
+                answer: 1
+            },
+            {
+                question: "Which CSS layout mode arranges elements predictably when page layout must accommodate different screen sizes?",
+                options: ["Flexbox", "Float", "Absolute positioning", "Table layout"],
+                answer: 0
+            },
+            {
+                question: "In Bootstrap 5, which class provides a responsive fixed-width container?",
+                options: ["container-fluid", "container-fixed", "container", "container-center"],
+                answer: 2
+            },
+            {
+                question: "What is the primary function of JavaScript in modern web applications?",
+                options: ["Structuring web page contents", "Styling visually interactive colors", "Adding dynamic interactive behavior", "Storing SQL databases"],
+                answer: 2
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 15;
+
+        const questionText = document.getElementById("question-text");
+        const optionsContainer = document.getElementById("options-container");
+        const questionCount = document.getElementById("question-count");
+        const progressBar = document.getElementById("progress-bar");
+        const scoreTracker = document.getElementById("score-tracker");
+        const nextBtn = document.getElementById("next-btn");
+        const timeLeftDisplay = document.getElementById("time-left");
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById("quiz-screen").classList.remove("d-none");
+            document.getElementById("result-screen").classList.add("d-none");
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            startTimer();
+
+            const current = questions[currentQuestionIndex];
+            questionText.textContent = current.question;
+            questionCount.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+            current.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.classList.add("option-btn");
+                button.innerHTML = `<span class="fw-bold text-purple-custom me-2">${String.fromCharCode(65 + index)}.</span> ${option}`;
+                button.onclick = () => selectOption(button, index);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            clearInterval(timer);
+            timeLeft = 15;
+            timeLeftDisplay.textContent = timeLeft;
+            nextBtn.disabled = true;
+            optionsContainer.innerHTML = "";
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                timeLeftDisplay.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    autoSelectWrong();
+                }
+            }, 1000);
+        }
+
+        function selectOption(selectedBtn, selectedIndex) {
+            clearInterval(timer);
+            const correctIndex = questions[currentQuestionIndex].answer;
+            const buttons = optionsContainer.children;
+
+            Array.from(buttons).forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === correctIndex) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            if (selectedIndex === correctIndex) {
+                score++;
+                scoreTracker.textContent = `Score: ${score}`;
+            } else {
+                selectedBtn.classList.add("incorrect");
+            }
+
+            nextBtn.disabled = false;
+        }
+
+        function autoSelectWrong() {
+            const correctIndex = questions[currentQuestionIndex].answer;
+            const buttons = optionsContainer.children;
+
+            Array.from(buttons).forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === correctIndex) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById("quiz-screen").classList.add("d-none");
+            document.getElementById("result-screen").classList.remove("d-none");
+
+            const finalScore = document.getElementById("final-score");
+            const feedbackText = document.getElementById("feedback-text");
+
+            finalScore.textContent = `${score} / ${questions.length}`;
+
+            if (score === questions.length) {
+                feedbackText.textContent = "Outstanding! Perfect score!";
+            } else if (score >= questions.length / 2) {
+                feedbackText.textContent = "Great job! Good knowledge of core frontend concepts.";
+            } else {
+                feedbackText.textContent = "Keep practicing and reviewing frontend basics!";
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        // Initialize quiz on load
+        startQuiz();
+    </script>
+</body>
+
+</html>

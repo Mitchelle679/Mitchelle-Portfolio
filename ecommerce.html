@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechVault - Advanced E-Commerce</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --accent: #38bdf8;
+            --accent-dark: #0369a1;
+            --accent-soft: #102331;
+            --surface: #111a23;
+            --surface-border: #273746;
+        }
+
+        body {
+            background-color: #0b1118;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .bg-custom-black {
+            background-color: #000000;
+        }
+
+        .text-purple-custom {
+            color: var(--accent);
+        }
+
+        .bg-purple-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        .btn-purple-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-purple-custom:hover {
+            background-color: #075985;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-outline-purple {
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-outline-purple:hover {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        /* Hero Carousel Overlay */
+        .hero-banner {
+            background: linear-gradient(90deg, rgba(5, 15, 24, 0.9) 0%, rgba(5, 15, 24, 0.5) 65%, rgba(5, 15, 24, 0.25) 100%),
+                url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80') center/cover;
+            min-height: 380px;
+            border-radius: 1rem;
+            border-color: var(--surface-border) !important;
+        }
+
+        /* Product Cards */
+        .product-card {
+            background: linear-gradient(150deg, #14212d, var(--surface));
+            border: 1px solid var(--surface-border);
+            border-radius: 0.75rem;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .product-card .card-img-top {
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+        }
+
+        .badge-sale {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--accent-dark);
+        }
+
+        /* Filter Sidebar Sticky */
+        .filter-sidebar {
+            background-color: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 0.75rem;
+            top: 90px;
+        }
+
+        /* Custom Form Controls */
+        .form-control,
+        .form-select,
+        .form-check-input {
+            background-color: #0b1118;
+            border-color: var(--surface-border);
+            color: #ffffff;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #0b1118;
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.2);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--accent-dark);
+            border-color: var(--accent);
+        }
+
+        /* Offcanvas Dark Fix */
+        .offcanvas {
+            background-color: var(--surface);
+            color: #ffffff;
+        }
+
+        .search-form {
+            width: min(100%, 34rem);
+        }
+
+        .checkout-note {
+            background: var(--accent-soft);
+            border: 1px solid var(--surface-border);
+            border-radius: 0.75rem;
+        }
+
+        .delivery-step {
+            position: relative;
+            padding-left: 2rem;
+            padding-bottom: 1.25rem;
+            border-left: 2px solid var(--surface-border);
+        }
+
+        .delivery-step:last-child {
+            border-left-color: transparent;
+            padding-bottom: 0;
+        }
+
+        .delivery-step::before {
+            content: "";
+            position: absolute;
+            left: -0.5rem;
+            top: 0.15rem;
+            width: 0.9rem;
+            height: 0.9rem;
+            border-radius: 50%;
+            background: #354656;
+        }
+
+        .delivery-step.is-complete::before {
+            background: var(--accent);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16);
+        }
+
+        .store-feedback {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 1100;
+            max-width: min(26rem, calc(100vw - 2rem));
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--accent);
+            border-radius: 0.75rem;
+            background: #102331;
+            color: #ffffff;
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            transform: translateY(0.5rem);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .store-feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cookie-banner {
+            position: fixed;
+            left: 1rem;
+            bottom: 1rem;
+            z-index: 1090;
+            width: min(36rem, calc(100vw - 2rem));
+            padding: 1.25rem;
+            border: 1px solid var(--surface-border);
+            border-radius: 1rem;
+            background: #101b25;
+            box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.5);
+        }
+
+        .cookie-banner .btn {
+            white-space: normal;
+        }
+
+        @media (max-width: 991.98px) {
+            .filter-sidebar {
+                position: static !important;
+            }
+
+            .search-form {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .hero-banner {
+                min-height: 340px;
+                padding: 1.5rem !important;
+            }
+
+            .hero-banner .display-4 {
+                font-size: clamp(2.1rem, 9vw, 3rem);
+            }
+
+            .store-toolbar {
+                align-items: flex-start !important;
+                flex-direction: column;
+            }
+
+            .cookie-banner {
+                left: 0.5rem;
+                bottom: 0.5rem;
+                width: calc(100vw - 1rem);
+                padding: 1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="sticky-top bg-custom-black border-bottom border-dark shadow-sm">
+        <nav class="navbar navbar-expand-lg navbar-dark container py-3">
+            <a class="navbar-brand fw-bold text-purple-custom fs-3" href="#"><i class="bi bi-cpu"></i> TechVault</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navContent">
+                <!-- Search Bar Component -->
+                <form class="d-flex mx-auto my-2 my-lg-0 search-form" id="searchForm">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Search gadgets, specs, hardware..."
+                            aria-label="Search products" id="productSearch">
+                        <button class="btn btn-purple-custom" type="submit" aria-label="Search products">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Navigation Actions -->
+                <div class="d-flex align-items-center gap-3">
+                    <a href="#" class="text-white text-decoration-none"><i class="bi bi-heart fs-5"></i></a>
+
+                    <!-- Cart Trigger Button -->
+                    <button class="btn btn-outline-purple position-relative" data-bs-toggle="offcanvas"
+                        data-bs-target="#cartOffcanvas" aria-label="Open shopping cart">
+                        <i class="bi bi-cart3"></i>
+                        <span id="cartCount"
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            0
+                        </span>
+                    </button>
+                    <button class="btn btn-outline-info d-none" type="button" id="trackingButton">
+                        <i class="bi bi-truck me-1"></i> Track order
+                    </button>
+
+                    <span class="small text-info d-none d-lg-inline" id="accountGreeting" aria-live="polite"></span>
+                    <button class="btn btn-outline-info px-3" type="button" id="signupButton" data-bs-toggle="modal"
+                        data-bs-target="#signupModal">Sign up</button>
+                    <button class="btn btn-purple-custom px-3" type="button" id="authButton" data-bs-toggle="modal"
+                        data-bs-target="#authModal">Login</button>
+                    <button class="btn btn-outline-light px-3 d-none" type="button" id="logoutButton">Sign out</button>
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="index.html" class="btn btn-outline-light btn-sm"><i
+                                class="bi bi-arrow-left me-1"></i> Portfolio</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container my-4">
+
+        <!-- Hero Promotion Section -->
+        <section class="hero-banner p-5 d-flex align-items-center mb-5 border border-dark">
+            <div class="col-lg-6">
+                <span class="badge bg-purple-custom mb-2 px-3 py-2">NEW GENERATION GEAR</span>
+                <h1 class="display-4 fw-bold text-white mb-3">Upgrade Your Setup</h1>
+                <p class="lead text-light mb-4">Discover high-performance components, futuristic peripherals, and sleek
+                    desk aesthetics built for developers.</p>
+                <a href="#products" class="btn btn-purple-custom btn-lg fw-semibold px-4">Explore Products</a>
+            </div>
+        </section>
+
+        <!-- Main Store Section -->
+        <div class="row g-4" id="products">
+
+            <!-- Filters Sidebar -->
+            <aside class="col-lg-3">
+                <div class="filter-sidebar p-4 sticky-lg-top">
+                    <h5 class="text-purple-custom mb-4"><i class="bi bi-funnel"></i> Filter Products</h5>
+
+                    <!-- Category Filter -->
+                    <div class="mb-4">
+                        <label class="form-label text-light fw-bold">Categories</label>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input category-filter" type="checkbox" id="cat1"
+                                value="monitors" checked>
+                            <label class="form-check-label text-secondary" for="cat1">Monitors & Displays</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input category-filter" type="checkbox" id="cat2"
+                                value="accessories" checked>
+                            <label class="form-check-label text-secondary" for="cat2">Keyboards & Audio</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input category-filter" type="checkbox" id="cat3"
+                                value="laptops">
+                            <label class="form-check-label text-secondary" for="cat3">Laptops & Workstations</label>
+                        </div>
+                    </div>
+
+                    <!-- Price Range Slider -->
+                    <div class="mb-4">
+                        <label for="priceRange" class="form-label text-light fw-bold">Max Price: <span id="priceVal"
+                                class="text-purple-custom">$1500</span></label>
+                        <input type="range" class="form-range" min="100" max="3000" step="50" id="priceRange"
+                            value="1500">
+                    </div>
+
+                    <!-- Rating Filter -->
+                    <div class="mb-4">
+                        <label class="form-label text-light fw-bold">Rating</label>
+                        <select class="form-select" id="ratingFilter">
+                            <option value="4" selected>4 Stars & Above</option>
+                            <option value="3">3 Stars & Above</option>
+                            <option value="0">All Ratings</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-purple-custom w-100" type="button" id="applyFilters">Apply Filters</button>
+                </div>
+            </aside>
+
+            <!-- Product Grid -->
+            <section class="col-lg-9">
+                <!-- Grid Options Bar -->
+                <div
+                    class="store-toolbar d-flex justify-content-between align-items-center mb-4 p-3 bg-dark rounded border border-secondary">
+                    <span class="text-secondary" id="resultsSummary" aria-live="polite">Showing 3 products</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="text-secondary small" for="sortProducts">Sort By:</label>
+                        <select class="form-select form-select-sm w-auto" id="sortProducts">
+                            <option value="featured">Featured</option>
+                            <option value="low">Price: Low to High</option>
+                            <option value="high">Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="row g-4" id="productGrid">
+
+                    <!-- Product 1 Card -->
+                    <div class="col-md-6 col-xl-4" data-store-page="1">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="monitor" data-price="599.99" data-category="monitors" data-rating="5">
+                            <span class="badge badge-sale rounded-pill">Popular</span>
+                            <img src="https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="Monitor">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                                        class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                                        class="bi bi-star-fill"></i> (42)
+                                </div>
+                                <h5 class="card-title text-white">4K Curved Monitor 34"</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Ultrawide 144Hz display with HDR
+                                    support and sleek design.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$599.99</span>
+                                    <button class="btn btn-purple-custom btn-sm" data-bs-toggle="modal"
+                                        data-bs-target="#productModal1"><i class="bi bi-eye"></i> Quick View</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product 2 Card -->
+                    <div class="col-md-6 col-xl-4" data-store-page="1">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="keyboard" data-price="129.99" data-category="accessories" data-rating="4.5">
+                            <span class="badge bg-danger position-absolute top-0 end-0 m-2">Sale</span>
+                            <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="Keyboard">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                                        class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                                        class="bi bi-star-half"></i> (18)
+                                </div>
+                                <h5 class="card-title text-white">RGB Mechanical Keyboard</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Hot-swappable switches with
+                                    customizable macro keys.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$129.99 <del
+                                            class="text-secondary fs-6">$159.99</del></span>
+                                    <button class="btn btn-purple-custom btn-sm" data-bs-toggle="modal"
+                                        data-bs-target="#productModal2"><i class="bi bi-eye"></i> Quick View</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product 3 Card -->
+                    <div class="col-md-6 col-xl-4" data-store-page="1">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="headphones" data-price="199.99" data-category="accessories" data-rating="4">
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="Headphones">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                                        class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                                        class="bi bi-star"></i> (29)
+                                </div>
+                                <h5 class="card-title text-white">Wireless Studio Headphones</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Active noise cancellation with
+                                    40-hour battery life.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$199.99</span>
+                                    <button class="btn btn-purple-custom btn-sm" data-bs-toggle="modal"
+                                        data-bs-target="#productModal3"><i class="bi bi-eye"></i> Quick View</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Page 2 gadgets -->
+                    <div class="col-md-6 col-xl-4 d-none" data-store-page="2">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="laptop" data-price="1299.99" data-category="laptops" data-rating="4.8">
+                            <span class="badge badge-sale rounded-pill">Workstation</span>
+                            <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="Portable workstation laptop">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">★★★★★ <span class="text-secondary">(36)</span></div>
+                                <h5 class="card-title text-white">Nova Pro 16 Laptop</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Creator workstation with a crisp display, fast processor, and all-day battery.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$1,299.99</span>
+                                    <button class="btn btn-purple-custom btn-sm" type="button" data-add-to-cart="laptop">
+                                        <i class="bi bi-cart-plus"></i> Add to cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-4 d-none" data-store-page="2">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="dock" data-price="179.99" data-category="accessories" data-rating="4.5">
+                            <img src="https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="USB-C docking station">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">★★★★☆ <span class="text-secondary">(22)</span></div>
+                                <h5 class="card-title text-white">8-in-1 USB-C Dock</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Expand your setup with HDMI, Ethernet, USB-A, and fast pass-through charging.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$179.99</span>
+                                    <button class="btn btn-purple-custom btn-sm" type="button" data-add-to-cart="dock">
+                                        <i class="bi bi-cart-plus"></i> Add to cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-4 d-none" data-store-page="2">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="ssd" data-price="149.99" data-category="accessories" data-rating="4.8">
+                            <img src="https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="Portable solid state drive">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">★★★★★ <span class="text-secondary">(51)</span></div>
+                                <h5 class="card-title text-white">1TB Pocket SSD</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Compact high-speed storage for projects, media, and everyday backups.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$149.99</span>
+                                    <button class="btn btn-purple-custom btn-sm" type="button" data-add-to-cart="ssd">
+                                        <i class="bi bi-cart-plus"></i> Add to cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Page 3 gadgets -->
+                    <div class="col-md-6 col-xl-4 d-none" data-store-page="3">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="webcam" data-price="89.99" data-category="accessories" data-rating="4.2">
+                            <img src="https://images.unsplash.com/photo-1587826080692-f439cd0b70da?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="HD streaming webcam">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">★★★★☆ <span class="text-secondary">(27)</span></div>
+                                <h5 class="card-title text-white">Full HD StreamCam</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Clear 1080p video with autofocus and a privacy cover for calls and streams.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$89.99</span>
+                                    <button class="btn btn-purple-custom btn-sm" type="button" data-add-to-cart="webcam">
+                                        <i class="bi bi-cart-plus"></i> Add to cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-4 d-none" data-store-page="3">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="mouse" data-price="69.99" data-category="accessories" data-rating="4.6">
+                            <img src="https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="Wireless gaming mouse">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">★★★★★ <span class="text-secondary">(44)</span></div>
+                                <h5 class="card-title text-white">Aero Wireless Mouse</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Lightweight wireless mouse with adjustable sensitivity and long battery life.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$69.99</span>
+                                    <button class="btn btn-purple-custom btn-sm" type="button" data-add-to-cart="mouse">
+                                        <i class="bi bi-cart-plus"></i> Add to cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-4 d-none" data-store-page="3">
+                        <div class="card product-card h-100 position-relative p-2" data-product-card
+                            data-product="router" data-price="229.99" data-category="accessories" data-rating="4.3">
+                            <img src="https://images.unsplash.com/photo-1606904825846-647eb07f5be2?auto=format&fit=crop&w=500&q=80"
+                                class="card-img-top rounded" alt="Wi-Fi gaming router">
+                            <div class="card-body d-flex flex-column">
+                                <div class="text-warning small mb-1">★★★★☆ <span class="text-secondary">(19)</span></div>
+                                <h5 class="card-title text-white">Apex Wi-Fi 6 Router</h5>
+                                <p class="card-text text-secondary small flex-grow-1">Reliable low-latency connectivity for busy homes and gaming setups.</p>
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <span class="fs-5 fw-bold text-purple-custom">$229.99</span>
+                                    <button class="btn btn-purple-custom btn-sm" type="button" data-add-to-cart="router">
+                                        <i class="bi bi-cart-plus"></i> Add to cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Pagination Component -->
+                <nav class="mt-5">
+                    <ul class="pagination justify-content-center" id="productPagination">
+                        <li class="page-item disabled"><a class="page-link bg-dark border-secondary text-secondary"
+                                href="#products" data-page="previous">Previous</a></li>
+                        <li class="page-item active"><a class="page-link bg-purple-custom border-0" href="#products"
+                                data-page="1" aria-current="page">1</a></li>
+                        <li class="page-item"><a class="page-link bg-dark border-secondary text-white" href="#products"
+                                data-page="2">2</a></li>
+                        <li class="page-item"><a class="page-link bg-dark border-secondary text-white" href="#products"
+                                data-page="3">3</a></li>
+                        <li class="page-item"><a class="page-link bg-dark border-secondary text-white" href="#products"
+                                data-page="next">Next</a></li>
+                    </ul>
+                </nav>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Slide-over Offcanvas Shopping Cart -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartTitle">
+        <div class="offcanvas-header border-bottom border-dark">
+            <h5 class="offcanvas-title text-purple-custom" id="cartTitle"><i class="bi bi-cart3"></i> Your Shopping Cart</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                aria-label="Close cart"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div class="flex-grow-1" id="cartItems" aria-live="polite">
+                <p class="text-secondary">Your cart is empty. Add a product to get started.</p>
+            </div>
+
+            <div class="border-top border-dark pt-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Subtotal</span>
+                    <span class="text-white fw-bold" id="cartSubtotal">$0.00</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-secondary">Shipping</span>
+                    <span class="text-success">Free</span>
+                </div>
+                <button class="btn btn-purple-custom w-100 py-2 fw-semibold" type="button" id="checkoutButton">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo checkout: payment is not processed or collected here. -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom" id="checkoutTitle">Secure Checkout Demo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close checkout"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="checkoutForm">
+                        <div class="checkout-note p-3 mb-4">
+                            <strong class="text-purple-custom"><i class="bi bi-shield-lock me-1"></i> Demo only</strong>
+                            <p class="small text-light mb-0 mt-1">This sample does not collect card details or charge a payment method. Connect a secure payment provider and server before accepting real payments.</p>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="deliveryName" class="form-label">Recipient name</label>
+                                <input class="form-control" id="deliveryName" name="deliveryName" autocomplete="name"
+                                    required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="deliveryEmail" class="form-label">Email for order updates</label>
+                                <input class="form-control" type="email" id="deliveryEmail" name="deliveryEmail"
+                                    autocomplete="email" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="deliveryAddress" class="form-label">Delivery address</label>
+                                <input class="form-control" id="deliveryAddress" name="deliveryAddress"
+                                    autocomplete="street-address" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="paymentMethod" class="form-label">Payment method</label>
+                                <select class="form-select" id="paymentMethod" name="paymentMethod" required>
+                                    <option value="" selected disabled>Choose a payment method</option>
+                                    <option value="delivery">Pay on delivery (demo)</option>
+                                    <option value="card">Debit or credit card (demo only)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <p class="small text-secondary mb-2">No card number, PIN, or security code is requested or stored.</p>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between border-top border-secondary mt-4 pt-3">
+                            <span>Total (shipping included)</span>
+                            <strong id="checkoutTotal">$0.00</strong>
+                        </div>
+                        <button class="btn btn-purple-custom w-100 mt-3" type="submit">
+                            Place Demo Order
+                        </button>
+                    </form>
+
+                    <section id="orderConfirmation" class="d-none" aria-live="polite">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-check-circle-fill text-info display-5"></i>
+                            <h4 class="mt-2">Demo order placed</h4>
+                            <p class="text-secondary mb-1">No payment was processed.</p>
+                            <p class="mb-0">Tracking reference: <strong id="trackingReference" class="text-info"></strong></p>
+                        </div>
+                        <h6 class="fw-bold mb-3">Delivery tracking</h6>
+                        <div class="delivery-step is-complete">
+                            <strong>Order received</strong>
+                            <div class="small text-secondary">Your demo order has been recorded on this page.</div>
+                        </div>
+                        <div class="delivery-step">
+                            <strong>Preparing package</strong>
+                            <div class="small text-secondary">Waiting for fulfillment.</div>
+                        </div>
+                        <div class="delivery-step">
+                            <strong>On the way</strong>
+                            <div class="small text-secondary">Carrier tracking is not connected in this demo.</div>
+                        </div>
+                        <div class="delivery-step">
+                            <strong>Delivered</strong>
+                            <div class="small text-secondary">Delivery updates require a store backend.</div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product 1 Modal: 4K Curved Gaming Monitor -->
+    <div class="modal fade" id="productModal1" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom">Product Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <img src="https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80"
+                                class="img-fluid rounded border border-secondary" alt="Monitor">
+                        </div>
+                        <div class="col-md-6 d-flex flex-column">
+                            <h4 class="fw-bold">4K Curved Gaming Monitor 34"</h4>
+                            <h3 class="text-purple-custom my-2">$599.99</h3>
+                            <p class="text-secondary small">Experience an immersive ultrawide field of view with sharp
+                                4K visual clarity, ultra-fast 144Hz refresh rates, and ergonomic height adjustments.</p>
+
+                            <div class="mb-3">
+                                <label class="form-label text-light small fw-bold">Select Panel Option:</label>
+                                <select class="form-select">
+                                    <option>34" IPS Ultrawide - 144Hz</option>
+                                    <option>27" OLED Curved - 240Hz (+$150)</option>
+                                </select>
+                            </div>
+
+                            <button class="btn btn-purple-custom mt-auto py-2" type="button"
+                                data-add-to-cart="monitor"><i class="bi bi-cart-plus me-1"></i> Add
+                                To Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product 2 Modal: RGB Mechanical Keyboard -->
+    <div class="modal fade" id="productModal2" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom">Product Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80"
+                                class="img-fluid rounded border border-secondary" alt="Keyboard">
+                        </div>
+                        <div class="col-md-6 d-flex flex-column">
+                            <h4 class="fw-bold">RGB Mechanical Keyboard</h4>
+                            <h3 class="text-purple-custom my-2">$129.99 <del class="text-secondary fs-6">$159.99</del>
+                            </h3>
+                            <p class="text-secondary small">Customizable hot-swappable mechanical switches paired with
+                                sound-dampening foam, per-key RGB backlighting, and aluminum chassis construction.</p>
+
+                            <div class="mb-3">
+                                <label class="form-label text-light small fw-bold">Select Switch Type:</label>
+                                <select class="form-select">
+                                    <option>Linear Red Switches (Silent)</option>
+                                    <option>Tactile Brown Switches (Feedback)</option>
+                                    <option>Clicky Blue Switches (Audible)</option>
+                                </select>
+                            </div>
+
+                            <button class="btn btn-purple-custom mt-auto py-2" type="button"
+                                data-add-to-cart="keyboard"><i class="bi bi-cart-plus me-1"></i> Add
+                                To Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product 3 Modal: Wireless Studio Headphones -->
+    <div class="modal fade" id="productModal3" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom">Product Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80"
+                                class="img-fluid rounded border border-secondary" alt="Headphones">
+                        </div>
+                        <div class="col-md-6 d-flex flex-column">
+                            <h4 class="fw-bold">Wireless Studio Headphones</h4>
+                            <h3 class="text-purple-custom my-2">$199.99</h3>
+                            <p class="text-secondary small">Studio-grade acoustic Drivers with active hybrid noise
+                                cancellation (ANC), memory foam ear cushions, and 40-hour continuous playback battery
+                                life.</p>
+
+                            <div class="mb-3">
+                                <label class="form-label text-light small fw-bold">Select Color Finish:</label>
+                                <select class="form-select">
+                                    <option>Matte Obsidian Black</option>
+                                    <option>Midnight Purple Edition</option>
+                                    <option>Silver Platinum</option>
+                                </select>
+                            </div>
+
+                            <button class="btn btn-purple-custom mt-auto py-2" type="button"
+                                data-add-to-cart="headphones"><i class="bi bi-cart-plus me-1"></i> Add
+                                To Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Browser-local demo sign in -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom" id="authTitle">Sign in</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close sign in"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="small text-secondary">Demo accounts are saved only in this browser. Do not reuse a real password.</p>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label" for="loginEmail">Email address</label>
+                            <input type="email" class="form-control" id="loginEmail" autocomplete="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="loginPassword">Password</label>
+                            <input type="password" class="form-control" id="loginPassword"
+                                autocomplete="current-password" required>
+                        </div>
+                        <p class="small text-warning" id="loginMessage" role="status" aria-live="polite"></p>
+                        <button type="submit" class="btn btn-purple-custom w-100 py-2">Sign In</button>
+                    </form>
+                    <p class="small text-center mt-3 mb-0">New here?
+                        <button class="btn btn-link btn-sm p-0 text-info" type="button" id="openSignupFromLogin">
+                            Create an account
+                        </button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="signupModal" tabindex="-1" aria-labelledby="signupTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom" id="signupTitle">Create your TechVault account</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close sign up"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="checkout-note p-3 mb-3">
+                        <p class="small text-light mb-0">Demo account data is stored in this browser only. Passwords are salted and hashed before local storage. This is not a production authentication service.</p>
+                    </div>
+                    <form id="signupForm">
+                        <div class="mb-3">
+                            <label class="form-label" for="signupName">Full name</label>
+                            <input class="form-control" id="signupName" autocomplete="name" maxlength="80" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="signupEmail">Email address</label>
+                            <input type="email" class="form-control" id="signupEmail" autocomplete="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="signupPassword">Password (at least 8 characters)</label>
+                            <input type="password" class="form-control" id="signupPassword"
+                                autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="signupConfirmPassword">Confirm password</label>
+                            <input type="password" class="form-control" id="signupConfirmPassword"
+                                autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <p class="small text-warning" id="signupMessage" role="status" aria-live="polite"></p>
+                        <button type="submit" class="btn btn-purple-custom w-100 py-2">Create account</button>
+                    </form>
+                    <p class="small text-center mt-3 mb-0">Already registered?
+                        <button class="btn btn-link btn-sm p-0 text-info" type="button" id="openLoginFromSignup">
+                            Sign in
+                        </button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-top border-dark mt-5 py-4 bg-custom-black text-center text-secondary">
+        <p class="mb-2">&copy; 2026 TechVault. Created with Bootstrap 5 by Iyamu Mitchelle.</p>
+        <button class="btn btn-link btn-sm text-info" type="button" id="cookieSettingsButton">
+            Cookie settings
+        </button>
+    </footer>
+
+    <section class="cookie-banner d-none" id="cookieBanner" aria-labelledby="cookieTitle">
+        <h2 class="h6 text-info" id="cookieTitle">Your privacy choices</h2>
+        <p class="small text-light mb-3">
+            This demo uses essential browser storage for your local demo account and to remember this choice.
+            It does not use analytics or advertising cookies. You can change this choice later in Cookie settings.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-purple-custom btn-sm" id="acceptCookies">Allow optional cookies</button>
+            <button type="button" class="btn btn-outline-light btn-sm" id="essentialCookiesOnly">
+                Essential only
+            </button>
+        </div>
+    </section>
+
+    <div class="store-feedback" id="storeFeedback" role="status" aria-live="polite" aria-atomic="true"
+        aria-hidden="true"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const products = {
+            monitor: {
+                name: '4K Curved Monitor 34"',
+                price: 599.99,
+                image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=100&q=80'
+            },
+            keyboard: {
+                name: 'RGB Mechanical Keyboard',
+                price: 129.99,
+                image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=100&q=80'
+            },
+            headphones: {
+                name: 'Wireless Studio Headphones',
+                price: 199.99,
+                image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=100&q=80'
+            },
+            laptop: {
+                name: 'Nova Pro 16 Laptop',
+                price: 1299.99,
+                image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=100&q=80'
+            },
+            dock: {
+                name: '8-in-1 USB-C Dock',
+                price: 179.99,
+                image: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=100&q=80'
+            },
+            ssd: {
+                name: '1TB Pocket SSD',
+                price: 149.99,
+                image: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=100&q=80'
+            },
+            webcam: {
+                name: 'Full HD StreamCam',
+                price: 89.99,
+                image: 'https://images.unsplash.com/photo-1587826080692-f439cd0b70da?auto=format&fit=crop&w=100&q=80'
+            },
+            mouse: {
+                name: 'Aero Wireless Mouse',
+                price: 69.99,
+                image: 'https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=100&q=80'
+            },
+            router: {
+                name: 'Apex Wi-Fi 6 Router',
+                price: 229.99,
+                image: 'https://images.unsplash.com/photo-1606904825846-647eb07f5be2?auto=format&fit=crop&w=100&q=80'
+            }
+        };
+        const cart = new Map();
+        const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+        const feedback = document.getElementById('storeFeedback');
+        const accountStorageKey = 'techvault.accounts.v1';
+        const sessionStorageKey = 'techvault.session.v1';
+        const consentStorageKey = 'techvault.cookieConsent.v1';
+        const passwordIterations = 310000;
+        let feedbackTimer;
+        let signedInAccount = null;
+        let lastTrackingReference = '';
+
+        function showFeedback(message) {
+            feedback.textContent = message;
+            feedback.setAttribute('aria-hidden', 'false');
+            feedback.classList.add('show');
+            window.clearTimeout(feedbackTimer);
+            feedbackTimer = window.setTimeout(() => {
+                feedback.classList.remove('show');
+                feedback.setAttribute('aria-hidden', 'true');
+            }, 3500);
+        }
+
+        function loadAccounts() {
+            const storedAccounts = localStorage.getItem(accountStorageKey);
+            if (!storedAccounts) return [];
+
+            const accounts = JSON.parse(storedAccounts);
+            if (!Array.isArray(accounts)) {
+                throw new Error('Saved account data is invalid. Clear this demo site storage and try again.');
+            }
+            return accounts;
+        }
+
+        function bytesToHex(bytes) {
+            return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        }
+
+        function hexToBytes(hex) {
+            if (!/^(?:[0-9a-f]{2})+$/i.test(hex)) {
+                throw new Error('Saved account data is invalid. Clear this demo site storage and try again.');
+            }
+            return new Uint8Array(hex.match(/.{2}/g).map((byte) => parseInt(byte, 16)));
+        }
+
+        async function hashPassword(password, salt) {
+            if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+                throw new Error('Account sign-in requires a secure browser context (HTTPS or localhost).');
+            }
+            const key = await window.crypto.subtle.importKey(
+                'raw',
+                new TextEncoder().encode(password),
+                'PBKDF2',
+                false,
+                ['deriveBits']
+            );
+            const result = await window.crypto.subtle.deriveBits({
+                name: 'PBKDF2',
+                salt,
+                iterations: passwordIterations,
+                hash: 'SHA-256'
+            }, key, 256);
+            return bytesToHex(new Uint8Array(result));
+        }
+
+        function updateAccountControls() {
+            const loggedIn = Boolean(signedInAccount);
+            document.getElementById('signupButton').classList.toggle('d-none', loggedIn);
+            document.getElementById('authButton').classList.toggle('d-none', loggedIn);
+            document.getElementById('logoutButton').classList.toggle('d-none', !loggedIn);
+            const greeting = document.getElementById('accountGreeting');
+            greeting.textContent = loggedIn ? 'Hi, ' + signedInAccount.name.split(' ')[0] : '';
+            greeting.classList.toggle('d-none', !loggedIn);
+        }
+
+        function saveDemoSession(account) {
+            localStorage.setItem(sessionStorageKey, JSON.stringify({ email: account.email }));
+            signedInAccount = { name: account.name, email: account.email };
+            updateAccountControls();
+        }
+
+        document.getElementById('signupForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const message = document.getElementById('signupMessage');
+            message.textContent = '';
+            if (!form.reportValidity()) return;
+
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+            const password = document.getElementById('signupPassword').value;
+            const confirmation = document.getElementById('signupConfirmPassword').value;
+            if (password !== confirmation) {
+                message.textContent = 'The passwords do not match.';
+                return;
+            }
+
+            try {
+                const accounts = loadAccounts();
+                if (accounts.some((account) => account.email === email)) {
+                    message.textContent = 'An account with this email already exists. Sign in instead.';
+                    return;
+                }
+
+                const salt = window.crypto.getRandomValues(new Uint8Array(16));
+                const account = {
+                    name,
+                    email,
+                    salt: bytesToHex(salt),
+                    hash: await hashPassword(password, salt),
+                    iterations: passwordIterations
+                };
+                accounts.push(account);
+                localStorage.setItem(accountStorageKey, JSON.stringify(accounts));
+                saveDemoSession(account);
+                form.reset();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('signupModal')).hide();
+                showFeedback('Demo account created and saved in this browser.');
+            } catch (error) {
+                message.textContent = error instanceof Error
+                    ? error.message
+                    : 'Could not save the demo account in this browser.';
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const message = document.getElementById('loginMessage');
+            message.textContent = '';
+            if (!form.reportValidity()) return;
+
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            try {
+                const account = loadAccounts().find((savedAccount) => savedAccount.email === email);
+                if (!account || !account.salt || !account.hash) {
+                    throw new Error('Email or password is incorrect.');
+                }
+                const hash = await hashPassword(password, hexToBytes(account.salt));
+                if (hash !== account.hash) {
+                    throw new Error('Email or password is incorrect.');
+                }
+                saveDemoSession(account);
+                form.reset();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('authModal')).hide();
+                showFeedback('Signed in on this browser.');
+            } catch (error) {
+                message.textContent = error instanceof Error
+                    ? error.message
+                    : 'Could not sign in with this browser.';
+            }
+        });
+
+        document.getElementById('logoutButton').addEventListener('click', () => {
+            try {
+                localStorage.removeItem(sessionStorageKey);
+                signedInAccount = null;
+                updateAccountControls();
+                showFeedback('Signed out.');
+            } catch (error) {
+                showFeedback(error instanceof Error ? error.message : 'Could not sign out.');
+            }
+        });
+
+        try {
+            const savedSession = JSON.parse(localStorage.getItem(sessionStorageKey) || 'null');
+            if (savedSession && typeof savedSession.email === 'string') {
+                const account = loadAccounts().find((savedAccount) => savedAccount.email === savedSession.email);
+                if (account) {
+                    signedInAccount = { name: account.name, email: account.email };
+                } else {
+                    localStorage.removeItem(sessionStorageKey);
+                }
+            }
+            updateAccountControls();
+        } catch (error) {
+            updateAccountControls();
+            showFeedback(error instanceof Error ? error.message : 'Could not restore the local demo account.');
+        }
+
+        function showModalAfterClosing(sourceId, targetId) {
+            const sourceModal = bootstrap.Modal.getOrCreateInstance(document.getElementById(sourceId));
+            const targetModal = bootstrap.Modal.getOrCreateInstance(document.getElementById(targetId));
+            document.getElementById(sourceId).addEventListener('hidden.bs.modal', () => targetModal.show(), { once: true });
+            sourceModal.hide();
+        }
+
+        document.getElementById('openSignupFromLogin').addEventListener('click', () => {
+            showModalAfterClosing('authModal', 'signupModal');
+        });
+        document.getElementById('openLoginFromSignup').addEventListener('click', () => {
+            showModalAfterClosing('signupModal', 'authModal');
+        });
+
+        const cookieBanner = document.getElementById('cookieBanner');
+        function saveCookieChoice(allowOptional) {
+            try {
+                localStorage.setItem(consentStorageKey, JSON.stringify({
+                    essential: true,
+                    optional: allowOptional,
+                    updatedAt: new Date().toISOString()
+                }));
+                cookieBanner.classList.add('d-none');
+                showFeedback(allowOptional
+                    ? 'Optional cookie preference saved. No optional cookies are used by this demo.'
+                    : 'Essential-only preference saved.');
+            } catch (error) {
+                showFeedback(error instanceof Error ? error.message : 'Could not save your privacy choice.');
+            }
+        }
+
+        document.getElementById('acceptCookies').addEventListener('click', () => saveCookieChoice(true));
+        document.getElementById('essentialCookiesOnly').addEventListener('click', () => saveCookieChoice(false));
+        document.getElementById('cookieSettingsButton').addEventListener('click', () => {
+            cookieBanner.classList.remove('d-none');
+        });
+        try {
+            if (!localStorage.getItem(consentStorageKey)) {
+                cookieBanner.classList.remove('d-none');
+            }
+        } catch (error) {
+            cookieBanner.classList.remove('d-none');
+            showFeedback(error instanceof Error ? error.message : 'Could not load your privacy choice.');
+        }
+
+        function getCartQuantity() {
+            return Array.from(cart.values()).reduce((total, item) => total + item.quantity, 0);
+        }
+
+        function renderCart() {
+            const cartItems = document.getElementById('cartItems');
+            const subtotal = Array.from(cart.values()).reduce(
+                (total, item) => total + products[item.id].price * item.quantity,
+                0
+            );
+            document.getElementById('cartCount').textContent = getCartQuantity();
+            document.getElementById('cartSubtotal').textContent = currency.format(subtotal);
+            document.getElementById('checkoutTotal').textContent = currency.format(subtotal);
+            document.getElementById('checkoutButton').disabled = cart.size === 0;
+
+            if (cart.size === 0) {
+                cartItems.innerHTML = '<p class="text-secondary">Your cart is empty. Add a product to get started.</p>';
+                return;
+            }
+
+            cartItems.innerHTML = Array.from(cart.values()).map((item) => {
+                const product = products[item.id];
+                return `
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom border-dark">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <img src="${product.image}" width="56" height="56" class="rounded object-fit-cover" alt="">
+                            <div>
+                                <h6 class="mb-1 text-white">${product.name}</h6>
+                                <small class="text-secondary">${currency.format(product.price)} each</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            <button class="btn btn-sm btn-outline-light" type="button" data-cart-action="decrease"
+                                data-product-id="${item.id}" aria-label="Decrease ${product.name} quantity">−</button>
+                            <span aria-label="Quantity">${item.quantity}</span>
+                            <button class="btn btn-sm btn-outline-light" type="button" data-cart-action="increase"
+                                data-product-id="${item.id}" aria-label="Increase ${product.name} quantity">+</button>
+                            <button class="btn btn-sm text-info" type="button" data-cart-action="remove"
+                                data-product-id="${item.id}" aria-label="Remove ${product.name} from cart">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        document.querySelectorAll('[data-add-to-cart]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const productId = button.dataset.addToCart;
+                const item = cart.get(productId);
+                cart.set(productId, { id: productId, quantity: item ? item.quantity + 1 : 1 });
+                renderCart();
+                showFeedback(products[productId].name + ' added to your cart.');
+                const productModal = button.closest('.modal');
+                if (productModal) bootstrap.Modal.getOrCreateInstance(productModal).hide();
+            });
+        });
+
+        document.getElementById('cartItems').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-cart-action]');
+            if (!button) return;
+
+            const item = cart.get(button.dataset.productId);
+            if (!item) return;
+
+            if (button.dataset.cartAction === 'remove' || (button.dataset.cartAction === 'decrease' && item.quantity === 1)) {
+                cart.delete(item.id);
+            } else if (button.dataset.cartAction === 'increase') {
+                item.quantity += 1;
+            } else {
+                item.quantity -= 1;
+            }
+            renderCart();
+        });
+
+        document.getElementById('checkoutButton').addEventListener('click', () => {
+            if (cart.size === 0) {
+                showFeedback('Add a product before checking out.');
+                return;
+            }
+
+            document.getElementById('checkoutForm').classList.remove('d-none');
+            document.getElementById('orderConfirmation').classList.add('d-none');
+            const cartPanel = bootstrap.Offcanvas.getInstance(document.getElementById('cartOffcanvas'));
+            if (cartPanel) cartPanel.hide();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('checkoutModal')).show();
+        });
+
+        document.getElementById('checkoutForm').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity()) return;
+
+            lastTrackingReference = 'TV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+            document.getElementById('trackingReference').textContent = lastTrackingReference;
+            document.getElementById('trackingButton').classList.remove('d-none');
+            form.reset();
+            form.classList.add('d-none');
+            document.getElementById('orderConfirmation').classList.remove('d-none');
+            cart.clear();
+            renderCart();
+            showFeedback('Demo order placed. No payment was processed.');
+        });
+
+        document.getElementById('trackingButton').addEventListener('click', () => {
+            if (!lastTrackingReference) return;
+            document.getElementById('checkoutForm').classList.add('d-none');
+            document.getElementById('orderConfirmation').classList.remove('d-none');
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('checkoutModal')).show();
+        });
+
+        // Interactive price slider label update
+        const priceRange = document.getElementById('priceRange');
+        const priceVal = document.getElementById('priceVal');
+        priceRange.addEventListener('input', (event) => {
+            priceVal.textContent = currency.format(Number(event.target.value));
+        });
+
+        const productGrid = document.getElementById('productGrid');
+        const productCards = Array.from(productGrid.querySelectorAll('[data-product-card]'));
+        const pagination = document.getElementById('productPagination');
+        let currentPage = 1;
+
+        function applyFilters(announce) {
+            const query = document.getElementById('productSearch').value.trim().toLowerCase();
+            const selectedCategories = Array.from(document.querySelectorAll('.category-filter:checked'))
+                .map((checkbox) => checkbox.value);
+            const maxPrice = Number(priceRange.value);
+            const minRating = Number(document.getElementById('ratingFilter').value);
+            let visibleCount = 0;
+
+            productCards.forEach((card) => {
+                const onCurrentPage = Number(card.closest('[data-store-page]').dataset.storePage) === currentPage;
+                const matches = onCurrentPage
+                    && card.textContent.toLowerCase().includes(query)
+                    && selectedCategories.includes(card.dataset.category)
+                    && Number(card.dataset.price) <= maxPrice
+                    && Number(card.dataset.rating) >= minRating;
+                card.closest('[data-store-page]').classList.toggle('d-none', !matches);
+                if (matches) visibleCount += 1;
+            });
+
+            document.getElementById('resultsSummary').textContent =
+                'Page ' + currentPage + ' · ' + visibleCount + (visibleCount === 1 ? ' product' : ' products');
+            if (announce !== false) {
+                showFeedback(visibleCount ? 'Filters applied.' : 'No products match those filters on this page.');
+            }
+        }
+
+        function renderPage(page) {
+            currentPage = Math.max(1, Math.min(3, page));
+            pagination.querySelectorAll('[data-page]').forEach((link) => {
+                const pageItem = link.closest('.page-item');
+                const isCurrent = Number(link.dataset.page) === currentPage;
+                pageItem.classList.toggle('active', isCurrent);
+                if (isCurrent) {
+                    link.setAttribute('aria-current', 'page');
+                    link.classList.add('bg-purple-custom', 'border-0');
+                    link.classList.remove('bg-dark', 'text-white');
+                } else {
+                    link.removeAttribute('aria-current');
+                    link.classList.remove('bg-purple-custom', 'border-0');
+                    link.classList.add('bg-dark', 'text-white');
+                }
+            });
+
+            pagination.querySelector('[data-page="previous"]').closest('.page-item')
+                .classList.toggle('disabled', currentPage === 1);
+            pagination.querySelector('[data-page="next"]').closest('.page-item')
+                .classList.toggle('disabled', currentPage === 3);
+            applyFilters(false);
+            showFeedback('Showing gadget page ' + currentPage + ' of 3.');
+        }
+
+        pagination.addEventListener('click', (event) => {
+            const link = event.target.closest('a[data-page]');
+            if (!link) return;
+            event.preventDefault();
+
+            if (link.dataset.page === 'previous') {
+                renderPage(currentPage - 1);
+            } else if (link.dataset.page === 'next') {
+                renderPage(currentPage + 1);
+            } else {
+                renderPage(Number(link.dataset.page));
+            }
+        });
+
+        document.getElementById('searchForm').addEventListener('submit', (event) => {
+            event.preventDefault();
+            applyFilters();
+        });
+        document.getElementById('applyFilters').addEventListener('click', applyFilters);
+        document.getElementById('sortProducts').addEventListener('change', (event) => {
+            const sortOrder = event.target.value;
+            const pageColumns = Array.from(productGrid.querySelectorAll('[data-store-page="' + currentPage + '"]'));
+            const sortedColumns = pageColumns.sort((first, second) => {
+                const firstPrice = Number(first.querySelector('[data-product-card]').dataset.price);
+                const secondPrice = Number(second.querySelector('[data-product-card]').dataset.price);
+                if (sortOrder === 'low') return firstPrice - secondPrice;
+                if (sortOrder === 'high') return secondPrice - firstPrice;
+                return Number(first.querySelector('[data-product-card]').dataset.storeOrder)
+                    - Number(second.querySelector('[data-product-card]').dataset.storeOrder);
+            });
+            sortedColumns.forEach((column) => productGrid.appendChild(column));
+            applyFilters(false);
+        });
+
+        renderCart();
+        productGrid.querySelectorAll('[data-store-page]').forEach((column, index) => {
+            column.querySelector('[data-product-card]').dataset.storeOrder = index;
+        });
+        applyFilters(false);
+    </script>
+</body>
+
+</html>

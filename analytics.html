@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevMetrics - Personal Analytics Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --accent: #34d399;
+            --accent-dark: #047857;
+            --accent-soft: #10251e;
+            --surface: #18181b;
+            --surface-border: #27272a;
+        }
+
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .bg-custom-black {
+            background-color: #000000;
+        }
+
+        .text-green-custom {
+            color: var(--accent);
+        }
+
+        .bg-green-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        .btn-green-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-green-custom:hover {
+            background-color: #065f46;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: min(260px, 85vw);
+            height: 100vh;
+            height: 100dvh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--surface);
+            border-right: 1px solid var(--surface-border);
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(0, 0, 0, 0.65);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            min-width: 0;
+            padding: clamp(1rem, 3vw, 2rem);
+            transition: margin-left 0.3s ease;
+        }
+
+        .nav-link-custom {
+            color: #a1a1aa;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-custom:hover,
+        .nav-link-custom.active {
+            color: #ffffff;
+            background-color: var(--accent-soft);
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Dash Cards */
+        .dash-card {
+            background-color: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.5rem;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .table-custom {
+            color: #a1a1aa;
+        }
+
+        .table-custom th {
+            color: #ffffff;
+            border-color: var(--surface-border);
+            background-color: #000000;
+        }
+
+        .table-custom td {
+            border-color: var(--surface-border);
+            background-color: var(--surface);
+        }
+
+        .feedback-message {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 1100;
+            max-width: min(26rem, calc(100vw - 2rem));
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--accent);
+            border-radius: 0.75rem;
+            background: #10251e;
+            color: #ffffff;
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            transform: translateY(0.5rem);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .feedback-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .compact-dashboard #projects .dash-card {
+            padding: 0.9rem;
+        }
+
+        .compact-dashboard #projects .icon-box {
+            width: 40px;
+            height: 40px;
+            font-size: 1rem;
+        }
+
+        /* Responsive Sidebar */
+        @media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .sidebar-backdrop.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .main-content > header {
+                flex-wrap: wrap;
+                row-gap: 0.75rem;
+            }
+
+            .dash-card {
+                padding: 1rem;
+            }
+
+            .page-heading p {
+                max-width: 22rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <aside class="sidebar p-3 d-flex flex-column" id="sidebar" aria-label="Main navigation">
+        <div class="d-flex align-items-center justify-content-between mb-4 px-2">
+            <a href="#" class="fs-4 fw-bold text-green-custom text-decoration-none">
+                <i class="bi bi-bar-chart-line-fill me-2"></i>DevMetrics
+            </a>
+            <button class="btn btn-sm text-white d-lg-none" type="button" data-sidebar-toggle
+                aria-label="Close navigation" aria-controls="sidebar" aria-expanded="false">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <nav class="d-flex flex-column gap-2">
+            <a href="#dashboard" class="nav-link-custom active" aria-current="page"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="#projects" class="nav-link-custom"><i class="bi bi-code-slash"></i> Projects Stats</a>
+            <a href="#activity" class="nav-link-custom"><i class="bi bi-clock-history"></i> Activity Logs</a>
+            <a href="#settings" class="nav-link-custom"><i class="bi bi-gear"></i> Settings</a>
+        </nav>
+
+        <div class="mt-auto border-top border-dark pt-3">
+            <a href="index.html" class="nav-link-custom"><i class="bi bi-arrow-left"></i> Back to
+                Portfolio</a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+        <!-- Top Navbar Header -->
+        <header class="d-flex justify-content-between align-items-center mb-4" id="dashboard">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-dark d-lg-none" type="button" data-sidebar-toggle
+                    aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <div class="page-heading">
+                    <h3 class="fw-bold mb-0">Developer Overview</h3>
+                    <p class="text-secondary small mb-0">Track your productivity metrics & build time stats</p>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-dark border border-secondary p-2 text-secondary d-none d-sm-inline-block">
+                    <i class="bi bi-circle-fill text-success fs-6 me-1"></i> System Online
+                </span>
+                <img src="SummitPic copy.jpeg" alt="User Profile" class="rounded-circle border border-success"
+                    width="40" height="40">
+            </div>
+        </header>
+
+        <!-- Metrics Overview Grid -->
+        <div class="row g-4 mb-4" id="projects">
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="dash-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small">Total Hours Coded</span>
+                        <h3 class="fw-bold text-white mt-1 mb-0">148.5 hrs</h3>
+                        <span class="text-success small"><i class="bi bi-arrow-up-short"></i> +12% this week</span>
+                    </div>
+                    <div class="icon-box"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="dash-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small">Git Commits</span>
+                        <h3 class="fw-bold text-white mt-1 mb-0">342</h3>
+                        <span class="text-success small"><i class="bi bi-arrow-up-short"></i> +8% this month</span>
+                    </div>
+                    <div class="icon-box"><i class="bi bi-git"></i></div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="dash-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small">Tasks Completed</span>
+                        <h3 class="fw-bold text-white mt-1 mb-0">87%</h3>
+                        <span class="text-secondary small">24 / 28 items</span>
+                    </div>
+                    <div class="icon-box"><i class="bi bi-check2-square"></i></div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="dash-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-secondary small">Active Projects</span>
+                        <h3 class="fw-bold text-white mt-1 mb-0">8</h3>
+                        <span class="text-green-custom small">Frontend Focus</span>
+                    </div>
+                    <div class="icon-box"><i class="bi bi-folder-fill"></i></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row g-4 mb-4" id="activity">
+
+            <div class="col-lg-8">
+                <div class="dash-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Weekly Activity (Hours Coded)</h5>
+                        <select class="form-select form-select-sm bg-dark text-white border-secondary w-auto"
+                            id="activityRange" aria-label="Activity chart date range">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30">Last 30 Days</option>
+                        </select>
+                    </div>
+                    <canvas id="activityChart" height="250"></canvas>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="dash-card h-100">
+                    <h5 class="fw-bold mb-4">Languages Used</h5>
+                    <canvas id="languageChart" height="250"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Recent Repositories Table -->
+        <div class="dash-card" id="commits">
+            <h5 class="fw-bold mb-3">Recent Project Commits</h5>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0">
+                    <tr>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Primary Tech</th>
+                        <th>Last Commit</th>
+                    </tr>
+
+                    <tr>
+                        <td class="text-white fw-semibold">TechVault E-Commerce</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                        <td class="text-white">Bootstrap 5 / HTML</td>
+                        <td class="text-white">2 hours ago</td>
+                    </tr>
+                    <tr>
+                        <td class="text-white fw-semibold">Quiz Pulse App</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                        <td class="text-white">JavaScript / CSS3</td>
+                        <td class="text-white">Yesterday</td>
+                    </tr>
+                    <tr>
+                        <td class="text-white fw-semibold">Personal Analytics Dashboard</td>
+                        <td><span class="badge bg-green-custom">In Progress</span></td>
+                        <td class="text-white">Chart.js / Bootstrap</td>
+                        <td class="text-white">Just now</td>
+                    </tr>
+                    <tr>
+                        <td class="text-white fw-semibold">Weather App UI</td>
+                        <td><span class="badge bg-secondary">Planned</span></td>
+                        <td class="text-white">HTML5 / API</td>
+                        <td class="text-white">3 days ago</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <section class="dash-card mt-4" id="settings" aria-labelledby="settingsHeading">
+            <h5 class="fw-bold mb-3" id="settingsHeading">Dashboard Settings</h5>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="compactCards">
+                <label class="form-check-label" for="compactCards">Use compact metric cards</label>
+            </div>
+        </section>
+
+    </main>
+
+    <div class="feedback-message" id="feedbackMessage" role="status" aria-live="polite" aria-atomic="true"
+        aria-hidden="true"></div>
+
+    <!-- Bootstrap 5 JS Bundle & Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const sidebarToggles = document.querySelectorAll('[data-sidebar-toggle]');
+        const mobileViewport = window.matchMedia('(max-width: 991.98px)');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        let feedbackTimer;
+
+        function showFeedback(message) {
+            feedbackMessage.textContent = message;
+            feedbackMessage.setAttribute('aria-hidden', 'false');
+            feedbackMessage.classList.add('show');
+            window.clearTimeout(feedbackTimer);
+            feedbackTimer = window.setTimeout(() => {
+                feedbackMessage.classList.remove('show');
+                feedbackMessage.setAttribute('aria-hidden', 'true');
+            }, 3500);
+        }
+
+        function setSidebarOpen(isOpen) {
+            const shouldOpen = isOpen && mobileViewport.matches;
+            sidebar.classList.toggle('active', shouldOpen);
+            sidebarBackdrop.classList.toggle('active', shouldOpen);
+            sidebarToggles.forEach((button) => {
+                button.setAttribute('aria-expanded', String(shouldOpen));
+            });
+            document.body.classList.toggle('overflow-hidden', shouldOpen);
+        }
+
+        sidebarToggles.forEach((button) => {
+            button.addEventListener('click', () => {
+                setSidebarOpen(!sidebar.classList.contains('active'));
+            });
+        });
+
+        sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+        sidebar.querySelectorAll('nav a').forEach((link) => {
+            link.addEventListener('click', () => {
+                sidebar.querySelectorAll('nav a').forEach((navLink) => {
+                    navLink.classList.remove('active');
+                    navLink.removeAttribute('aria-current');
+                });
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+                setSidebarOpen(false);
+                showFeedback('Showing ' + link.textContent.trim() + '.');
+            });
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') setSidebarOpen(false);
+        });
+        mobileViewport.addEventListener('change', () => setSidebarOpen(false));
+
+        // Line Chart - Weekly Activity
+        const ctxActivity = document.getElementById('activityChart').getContext('2d');
+        const activityChart = new Chart(ctxActivity, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Hours',
+                    data: [4.5, 6, 7.5, 5, 8, 3.5, 6],
+                    borderColor: '#34d399',
+                    backgroundColor: 'rgba(52, 211, 153, 0.12)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#34d399'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { color: '#27272a' }, ticks: { color: '#a1a1aa' } },
+                    y: { grid: { color: '#27272a' }, ticks: { color: '#a1a1aa' } }
+                }
+            }
+        });
+
+        document.getElementById('activityRange').addEventListener('change', (event) => {
+            const isMonthly = event.target.value === '30';
+            activityChart.data.labels = isMonthly
+                ? ['Week 1', 'Week 2', 'Week 3', 'Week 4']
+                : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            activityChart.data.datasets[0].data = isMonthly
+                ? [31, 36, 42, 39]
+                : [4.5, 6, 7.5, 5, 8, 3.5, 6];
+            activityChart.update();
+            showFeedback('Activity chart updated for the last ' + event.target.value + ' days.');
+        });
+
+        document.getElementById('compactCards').addEventListener('change', (event) => {
+            document.body.classList.toggle('compact-dashboard', event.target.checked);
+            showFeedback(event.target.checked ? 'Compact metric cards enabled.' : 'Compact metric cards disabled.');
+        });
+
+        // Doughnut Chart - Language Distribution
+        const ctxLanguage = document.getElementById('languageChart').getContext('2d');
+        new Chart(ctxLanguage, {
+            type: 'doughnut',
+            data: {
+                labels: ['HTML/CSS', 'Bootstrap', 'JavaScript', 'C++/Java'],
+                datasets: [{
+                    data: [40, 30, 20, 10],
+                    backgroundColor: ['#34d399', '#10b981', '#047857', '#064e3b'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#ffffff' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

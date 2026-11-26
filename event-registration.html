@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevCon 2027 - Event Registration Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --accent: #34d399;
+            --accent-dark: #047857;
+            --accent-soft: #10251e;
+            --surface: #18181b;
+            --surface-border: #27272a;
+        }
+
+        body {
+            background-color: #0d1411;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-custom-black {
+            background-color: #000000;
+        }
+
+        .text-purple-custom {
+            color: var(--accent);
+        }
+
+        .bg-purple-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        .btn-purple-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-purple-custom:hover {
+            background-color: #065f46;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+        }
+
+        .portal-card {
+            background: linear-gradient(145deg, #17231d, var(--surface));
+            border: 1px solid var(--surface-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .ticket-option {
+            background-color: #111a15;
+            border: 1px solid var(--surface-border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .ticket-option:hover,
+        .ticket-option.active {
+            border-color: var(--accent);
+            background-color: var(--accent-soft);
+        }
+
+        .ticket-option.active [data-tier-indicator] {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        .ticket-option:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: #0d1411;
+            border-color: var(--surface-border);
+            color: #ffffff;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #0d1411;
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 0 0 0.25rem rgba(52, 211, 153, 0.2);
+        }
+
+        .payment-note {
+            background: var(--accent-soft);
+            border: 1px solid var(--surface-border);
+            border-radius: 0.75rem;
+        }
+
+        .pass-preview {
+            max-width: 100%;
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            border-radius: 1rem;
+            background: linear-gradient(135deg, #10251e, #182722 55%, #0c1712);
+            box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.3);
+        }
+
+        .receipt-card {
+            border: 1px dashed var(--surface-border);
+            border-radius: 0.75rem;
+            background: #101713;
+        }
+
+        @media (max-width: 575.98px) {
+            .portal-card {
+                padding: 1rem;
+            }
+
+            .ticket-option {
+                align-items: flex-start !important;
+                gap: 0.75rem;
+            }
+
+            .ticket-option > div:last-child {
+                flex-shrink: 0;
+            }
+
+            .hero-title {
+                font-size: clamp(2rem, 9vw, 3rem);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-dark bg-custom-black border-bottom border-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-purple-custom fs-4" href="#">
+                <i class="bi bi-ticket-perforated-fill me-2"></i>DevCon '26
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="index.html" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left me-1"></i>
+                    Portfolio</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="container py-4">
+
+        <!-- Hero Banner Card -->
+        <div class="portal-card mb-4 text-white p-4 p-md-5"
+            style="background: linear-gradient(135deg, #10251e 0%, #17231d 100%); border-color: #34d399;">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-purple-custom px-3 py-2 mb-3">ANNUAL DEVELOPER SUMMIT</span>
+                    <h1 class="display-5 fw-bold mb-2 hero-title">DevCon Global Summit 2027</h1>
+                    <p class="text-secondary lead mb-4">Join 2,500+ developers, designers, and software engineers for 3
+                        days of inspiring keynotes, technical workshops, and networking.</p>
+
+                    <div class="d-flex flex-wrap gap-4 text-light small">
+                        <div><i class="bi bi-calendar-event text-purple-custom me-2"></i><strong>Oct 12 - 14,
+                                2027</strong></div>
+                        <div><i class="bi bi-geo-alt text-purple-custom me-2"></i><strong>Tech Hub Center &
+                                Online</strong></div>
+                        <div><i class="bi bi-people text-purple-custom me-2"></i><strong>2,500 Attending</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration & Selection Section -->
+        <div class="row g-4">
+
+            <!-- Left Column: Ticket Selection & Attendee Info -->
+            <div class="col-lg-8">
+                <div class="portal-card mb-4">
+                    <h5 class="fw-bold text-white mb-3"><i class="bi bi-pass me-2 text-purple-custom"></i>1. Select Your
+                        Pass Tier</h5>
+
+                    <div class="d-flex flex-column gap-3 mb-4" role="radiogroup" aria-label="Choose a pass tier">
+
+                        <!-- Standard Pass -->
+                        <div class="ticket-option d-flex justify-content-between align-items-center active"
+                            role="radio" tabindex="0" aria-checked="true" data-tier="standard" data-price="99">
+                            <div>
+                                <h6 class="fw-bold text-white mb-1">Standard Pass</h6>
+                                <p class="text-secondary small mb-0">Access to all keynote sessions and expo floor.</p>
+                            </div>
+                            <div class="text-end">
+                                <h5 class="fw-bold text-purple-custom mb-0">$99</h5>
+                                <small class="text-secondary">Per pass</small>
+                                <span class="badge bg-secondary mt-2" data-tier-indicator>Selected</span>
+                            </div>
+                        </div>
+
+                        <!-- VIP Access -->
+                        <div class="ticket-option d-flex justify-content-between align-items-center"
+                            role="radio" tabindex="0" aria-checked="false" data-tier="vip" data-price="249">
+                            <div>
+                                <h6 class="fw-bold text-white mb-1">VIP All-Access Pass</h6>
+                                <p class="text-secondary small mb-0">Keynotes, exclusive workshops, networking dinner &
+                                    swag kit.</p>
+                            </div>
+                            <div class="text-end">
+                                <h5 class="fw-bold text-purple-custom mb-0">$249</h5>
+                                <small class="text-secondary">Per pass</small>
+                                <span class="badge bg-secondary mt-2" data-tier-indicator>Select pass</span>
+                            </div>
+                        </div>
+
+                        <!-- Virtual Pass -->
+                        <div class="ticket-option d-flex justify-content-between align-items-center"
+                            role="radio" tabindex="0" aria-checked="false" data-tier="virtual" data-price="29">
+                            <div>
+                                <h6 class="fw-bold text-white mb-1">Virtual Stream Pass</h6>
+                                <p class="text-secondary small mb-0">Live stream HD access to keynotes and session
+                                    recordings.</p>
+                            </div>
+                            <div class="text-end">
+                                <h5 class="fw-bold text-purple-custom mb-0">$29</h5>
+                                <small class="text-secondary">Per pass</small>
+                                <span class="badge bg-secondary mt-2" data-tier-indicator>Select pass</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Quantity Counter -->
+                    <div
+                        class="d-flex justify-content-between align-items-center p-3 rounded bg-dark border border-secondary">
+                        <span class="fw-semibold text-white">Pass Quantity</span>
+                        <div class="d-flex align-items-center gap-3">
+                            <button class="btn btn-outline-light btn-sm px-3" type="button" id="decreaseQty"
+                                aria-label="Decrease pass quantity">-</button>
+                            <span class="fw-bold text-white" id="ticketQty" aria-live="polite">1</span>
+                            <button class="btn btn-outline-light btn-sm px-3" type="button" id="increaseQty"
+                                aria-label="Increase pass quantity">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendee Information Form -->
+                <div class="portal-card">
+                    <h5 class="fw-bold text-white mb-3"><i
+                            class="bi bi-person-lines-fill me-2 text-purple-custom"></i>2. Attendee Details</h5>
+
+                    <form id="registrationForm">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="firstName" class="form-label text-light small fw-bold">First Name</label>
+                                <input type="text" class="form-control" id="firstName" autocomplete="given-name"
+                                    maxlength="60" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="lastName" class="form-label text-light small fw-bold">Last Name</label>
+                                <input type="text" class="form-control" id="lastName" autocomplete="family-name"
+                                    maxlength="60" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="attendeeEmail" class="form-label text-light small fw-bold">Email Address</label>
+                                <input type="email" class="form-control" id="attendeeEmail" autocomplete="email" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="attendeeRole" class="form-label text-light small fw-bold">Job Title / Role</label>
+                                <input type="text" class="form-control" id="attendeeRole" maxlength="80">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="trackInterest" class="form-label text-light small fw-bold">Primary Track Interest</label>
+                            <select class="form-select" id="trackInterest">
+                                <option selected>Frontend & UI/UX Architecture</option>
+                                <option>Backend & Cloud Infrastructure</option>
+                                <option>AI & Data Engineering</option>
+                            </select>
+                        </div>
+
+                        <div class="payment-note p-3 mb-3">
+                            <label for="paymentMethod" class="form-label fw-bold">Payment method</label>
+                            <select class="form-select mb-2" id="paymentMethod" required>
+                                <option value="" selected disabled>Choose how you would pay</option>
+                                <option value="card">Debit / credit card (demo only)</option>
+                                <option value="onsite">Pay at the event (demo only)</option>
+                            </select>
+                            <p class="small text-light mb-0">Demo checkout only: no card details are requested and no payment is processed. Real payments require a secure payment provider.</p>
+                        </div>
+                        <button type="submit" class="btn btn-purple-custom w-100 py-2 fw-semibold fs-5">
+                            Review &amp; place demo order
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Order Summary Sidebar -->
+            <div class="col-lg-4">
+                <div class="portal-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold text-white mb-4"><i class="bi bi-receipt me-2 text-purple-custom"></i>Order
+                            Summary</h5>
+
+                        <div class="d-flex justify-content-between mb-2 text-secondary small">
+                            <span>Selected Tier:</span>
+                            <strong id="summaryTier" class="text-white">Standard Pass</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-secondary small">
+                            <span>Ticket Price:</span>
+                            <span class="text-white">$<span id="summaryUnitPrice">99</span></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-secondary small">
+                            <span>Quantity:</span>
+                            <span class="text-white" id="summaryQty">1</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 text-secondary small">
+                            <span>Service Fee:</span>
+                            <span class="text-white">$5.00</span>
+                        </div>
+                        <hr class="border-secondary">
+                        <div class="d-flex justify-content-between align-items-center mb-4" aria-live="polite">
+                            <h6 class="fw-bold text-white mb-0">Total Due:</h6>
+                            <h3 class="fw-bold text-purple-custom mb-0">$<span id="summaryTotal">104</span></h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-dark p-3 rounded border border-secondary text-secondary small">
+                        <p class="mb-1"><i class="bi bi-shield-check text-purple-custom me-2"></i>Instant Digital Badge
+                            Delivery</p>
+                        <p class="mb-0"><i class="bi bi-arrow-counterclockwise text-purple-custom me-2"></i>Full Refund
+                            Available until Oct 1</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Success Confirmation Modal -->
+    <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-body text-center p-4">
+                    <i class="bi bi-ticket-perforated-fill text-success display-3 mb-3 d-block"></i>
+                    <h4 class="fw-bold mb-2" id="confirmationTitle">Registration received!</h4>
+                    <p class="text-secondary small mb-3" role="status" aria-live="polite">
+                        Your demo pass is ready to download below. No payment was processed and no email was sent.
+                    </p>
+                    <div class="pass-preview text-start p-4 mb-3">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <span class="badge bg-purple-custom mb-2">DEVCON '27</span>
+                                <h5 class="fw-bold mb-1">Global Summit</h5>
+                                <p class="small text-light mb-3">October 12–14, 2027 · Tech Hub Center &amp; Online</p>
+                            </div>
+                            <i class="bi bi-ticket-perforated fs-1 text-success" aria-hidden="true"></i>
+                        </div>
+                        <hr class="border-secondary">
+                        <p class="mb-1">ATTENDEE</p>
+                        <h5 class="fw-bold text-success" id="passAttendeeName">Attendee</h5>
+                        <div class="d-flex flex-wrap justify-content-between gap-2 small">
+                            <span id="passTier">Standard Pass</span>
+                            <span id="passQuantity">1 pass</span>
+                            <span id="passReference" class="text-info"></span>
+                        </div>
+                        <p class="small text-light mt-3 mb-0" id="passPaymentMethod"></p>
+                    </div>
+                    <div class="receipt-card text-start p-3 mb-3" aria-labelledby="receiptTitle">
+                        <h6 class="fw-bold mb-3" id="receiptTitle"><i class="bi bi-receipt me-2 text-success"></i>Demo checkout receipt</h6>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-secondary">Pass subtotal</span>
+                            <span id="receiptSubtotal">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-secondary">Service fee</span>
+                            <span id="receiptServiceFee">$5.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between fw-bold border-top border-secondary pt-2">
+                            <span>Total</span>
+                            <span id="receiptTotal">$0.00</span>
+                        </div>
+                        <p class="small text-warning mt-3 mb-0" id="receiptPaymentStatus">
+                            Demo only—no charge or payment receipt.
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-purple-custom px-4 mb-2" id="downloadPass">
+                        <i class="bi bi-download me-1"></i> Download invitation pass
+                    </button>
+                    <p class="small text-info" id="passDownloadMessage" aria-live="polite"></p>
+                    <div>
+                    <button type="button" class="btn btn-purple-custom px-4" data-bs-dismiss="modal">Done</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-top border-dark py-3 bg-custom-black text-center text-secondary small mt-5">
+        <p class="mb-0">&copy; 2027 DevCon Summit. Built by Iyamu Mitchelle.</p>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let currentPrice = 99;
+        let currentQty = 1;
+        let selectedTierName = 'Standard Pass';
+        let currentPass = null;
+        const ticketOptions = Array.from(document.querySelectorAll('.ticket-option'));
+
+        function selectTier(element) {
+            currentPrice = Number(element.dataset.price);
+            selectedTierName = element.querySelector('h6').textContent.trim();
+            ticketOptions.forEach((option) => {
+                const isSelected = option === element;
+                option.classList.toggle('active', isSelected);
+                option.setAttribute('aria-checked', String(isSelected));
+                option.querySelector('[data-tier-indicator]').textContent = isSelected ? 'Selected' : 'Select pass';
+            });
+            updateSummary();
+        }
+
+        function updateQty(change) {
+            currentQty = Math.max(1, currentQty + change);
+            document.getElementById('ticketQty').textContent = currentQty;
+            document.getElementById('summaryQty').textContent = currentQty;
+            updateSummary();
+        }
+
+        function updateSummary() {
+            document.getElementById('summaryTier').textContent = selectedTierName;
+            document.getElementById('summaryUnitPrice').textContent = currentPrice.toFixed(2);
+            document.getElementById('summaryQty').textContent = currentQty;
+            document.getElementById('summaryTotal').textContent = (currentPrice * currentQty + 5).toFixed(2);
+        }
+
+        ticketOptions.forEach((option) => {
+            option.addEventListener('click', () => selectTier(option));
+            option.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    selectTier(option);
+                }
+            });
+        });
+
+        document.getElementById('decreaseQty').addEventListener('click', () => updateQty(-1));
+        document.getElementById('increaseQty').addEventListener('click', () => updateQty(1));
+        document.getElementById('registrationForm').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity()) return;
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const attendeeName = (firstName + ' ' + lastName).trim();
+            const reference = 'DC27-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+            currentPass = {
+                attendeeName,
+                tier: selectedTierName,
+                quantity: currentQty,
+                reference,
+                paymentMethod: document.getElementById('paymentMethod').selectedOptions[0].textContent,
+                subtotal: (currentPrice * currentQty).toFixed(2),
+                serviceFee: '5.00',
+                total: (currentPrice * currentQty + 5).toFixed(2)
+            };
+
+            document.getElementById('passAttendeeName').textContent = currentPass.attendeeName;
+            document.getElementById('passTier').textContent = currentPass.tier;
+            document.getElementById('passQuantity').textContent =
+                currentPass.quantity + (currentPass.quantity === 1 ? ' pass' : ' passes');
+            document.getElementById('passReference').textContent = currentPass.reference;
+            document.getElementById('passPaymentMethod').textContent =
+                'Selected method: ' + currentPass.paymentMethod + ' (not charged)';
+            document.getElementById('receiptSubtotal').textContent = '$' + currentPass.subtotal;
+            document.getElementById('receiptServiceFee').textContent = '$' + currentPass.serviceFee;
+            document.getElementById('receiptTotal').textContent = '$' + currentPass.total;
+            document.getElementById('receiptPaymentStatus').textContent =
+                currentPass.paymentMethod + ' selected; no payment was processed.';
+            document.getElementById('passDownloadMessage').textContent = '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmationModal')).show();
+        });
+
+        document.getElementById('downloadPass').addEventListener('click', () => {
+            if (!currentPass) {
+                document.getElementById('passDownloadMessage').textContent =
+                    'Complete the demo checkout before downloading a pass.';
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1400;
+            canvas.height = 800;
+            const context = canvas.getContext('2d');
+            if (!context) {
+                document.getElementById('passDownloadMessage').textContent =
+                    'Your browser could not create the pass image. Try a current browser.';
+                return;
+            }
+
+            const background = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+            background.addColorStop(0, '#10251e');
+            background.addColorStop(0.55, '#15231d');
+            background.addColorStop(1, '#07110c');
+            context.fillStyle = background;
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.strokeStyle = '#34d399';
+            context.lineWidth = 6;
+            context.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+            context.setLineDash([12, 12]);
+            context.strokeStyle = 'rgba(255,255,255,0.2)';
+            context.lineWidth = 3;
+            context.beginPath();
+            context.moveTo(1010, 55);
+            context.lineTo(1010, 745);
+            context.stroke();
+            context.setLineDash([]);
+
+            context.fillStyle = '#34d399';
+            context.font = 'bold 34px Segoe UI, sans-serif';
+            context.fillText("DEVCON '27  /  INVITATION PASS", 80, 115);
+            context.fillStyle = '#ffffff';
+            context.font = 'bold 68px Segoe UI, sans-serif';
+            context.fillText('Global Summit', 80, 220);
+            context.fillStyle = '#cbd5d1';
+            context.font = '32px Segoe UI, sans-serif';
+            context.fillText('October 12–14, 2027', 80, 285);
+            context.fillText('Tech Hub Center & Online', 80, 335);
+            context.fillStyle = '#9ca3af';
+            context.font = 'bold 22px Segoe UI, sans-serif';
+            context.fillText('ATTENDEE', 80, 445);
+            context.fillStyle = '#ffffff';
+            context.font = 'bold 46px Segoe UI, sans-serif';
+            context.fillText(currentPass.attendeeName.slice(0, 28), 80, 505, 850);
+            context.fillStyle = '#34d399';
+            context.font = 'bold 30px Segoe UI, sans-serif';
+            context.fillText(currentPass.tier, 80, 570, 850);
+            context.fillStyle = '#cbd5d1';
+            context.font = '24px Segoe UI, sans-serif';
+            context.fillText(currentPass.quantity + ' pass(es)  ·  Total $' + currentPass.total, 80, 635);
+            context.fillStyle = '#9ca3af';
+            context.font = 'bold 22px Segoe UI, sans-serif';
+            context.fillText('ORDER REFERENCE', 1060, 360);
+            context.fillStyle = '#ffffff';
+            context.font = 'bold 36px Segoe UI, sans-serif';
+            context.fillText(currentPass.reference, 1060, 415);
+            context.fillStyle = '#34d399';
+            context.font = 'bold 24px Segoe UI, sans-serif';
+            context.fillText('DEMO PASS · NOT A PAYMENT RECEIPT', 1060, 490, 260);
+
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    document.getElementById('passDownloadMessage').textContent =
+                        'Pass image could not be generated. Please try again.';
+                    return;
+                }
+                const url = URL.createObjectURL(blob);
+                const downloadLink = document.createElement('a');
+                downloadLink.href = url;
+                downloadLink.download = 'devcon-2027-pass-' + currentPass.reference + '.png';
+                downloadLink.click();
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                document.getElementById('passDownloadMessage').textContent =
+                    'Invitation pass downloaded. It is a demo pass and not proof of paid admission.';
+            }, 'image/png');
+        });
+
+        updateSummary();
+    </script>
+</body>
+
+</html>

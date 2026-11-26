@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Notes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --accent: #facc15;
+            --accent-dark: #a16207;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0f0f0f;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .bg-custom-black {
+            background: #000;
+        }
+
+        .text-yellow-custom {
+            color: var(--accent);
+        }
+
+        .btn-yellow-custom {
+            background: var(--accent);
+            color: #18181b;
+            border: 0;
+        }
+
+        .btn-yellow-custom:hover {
+            background: #eab308;
+            color: #18181b;
+        }
+
+        .btn-outline-yellow {
+            color: var(--accent);
+            border-color: var(--accent-dark);
+        }
+
+        .btn-outline-yellow:hover {
+            color: #18181b;
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .note-sheet {
+            min-height: 65vh;
+            background: #18181b;
+            border: 1px solid #3f3f46;
+            border-radius: 1rem;
+        }
+
+        #noteContent {
+            min-height: 50vh;
+            resize: vertical;
+            background: #111113;
+            border-color: #3f3f46;
+            color: #f4f4f5;
+            line-height: 1.8;
+        }
+
+        #noteContent:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 .2rem rgba(250, 204, 21, .18);
+        }
+
+        @media (max-width: 575.98px) {
+            .navbar-actions {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: .75rem;
+            }
+
+            .note-sheet {
+                min-height: 70vh;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-dark bg-custom-black border-bottom border-dark py-3">
+        <div class="container flex-wrap">
+            <a class="navbar-brand fw-bold text-yellow-custom fs-4" href="tasktracker.html">
+                <i class="bi bi-journal-text me-2"></i>TaskFlow Notes
+            </a>
+            <div class="navbar-actions d-flex align-items-center gap-2">
+                <a class="btn btn-outline-yellow btn-sm" href="tasktracker.html">
+                    <i class="bi bi-arrow-left me-1"></i>Back to board
+                </a>
+                <button class="btn btn-yellow-custom btn-sm" id="saveNoteButton" type="button">
+                    <i class="bi bi-floppy me-1"></i>Save note
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 py-md-5">
+        <div class="row justify-content-center">
+            <section class="col-lg-9 col-xl-8">
+                <div class="mb-3">
+                    <p class="text-yellow-custom small fw-semibold text-uppercase mb-1">Task notes</p>
+                    <h1 class="h3 fw-bold mb-1" id="taskHeading">Personal notes</h1>
+                    <p class="text-secondary mb-0">Write one checklist item per line. Notes save automatically on this device.</p>
+                </div>
+
+                <div class="note-sheet p-3 p-md-4">
+                    <label class="visually-hidden" for="noteContent">Your notes</label>
+                    <textarea class="form-control" id="noteContent"
+                        placeholder="Write each task step on its own line.&#10;Example:&#10;Draft the layout&#10;Review the design&#10;Publish the update"></textarea>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                        <span class="text-secondary small" id="saveStatus" role="status" aria-live="polite">
+                            Notes are saved only on this device.
+                        </span>
+                        <span class="text-secondary small" id="characterCount">0 characters</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const query = new URLSearchParams(window.location.search);
+        const taskTitle = query.get('task') || 'Personal notes';
+        const taskId = query.get('id') || 'personal';
+        const storageKey = 'taskflow-note-' + taskId;
+        const taskHeading = document.getElementById('taskHeading');
+        const noteContent = document.getElementById('noteContent');
+        const saveStatus = document.getElementById('saveStatus');
+        const characterCount = document.getElementById('characterCount');
+
+        document.title = taskTitle + ' — TaskFlow Notes';
+        taskHeading.textContent = taskTitle;
+
+        function updateCharacterCount() {
+            const count = noteContent.value.length;
+            characterCount.textContent = count + (count === 1 ? ' character' : ' characters');
+        }
+
+        try {
+            noteContent.value = localStorage.getItem(storageKey) || '';
+        } catch (error) {
+            saveStatus.textContent = 'Could not load saved notes from this browser.';
+            saveStatus.classList.add('text-warning');
+            console.error('Unable to load TaskFlow note:', error);
+        }
+        updateCharacterCount();
+
+        function saveNote(automatic) {
+            try {
+                localStorage.setItem(storageKey, noteContent.value);
+                saveStatus.textContent = automatic ? 'Saved automatically on this device' : 'Saved on this device';
+                saveStatus.classList.remove('text-warning');
+                saveStatus.classList.add('text-success');
+                return true;
+            } catch (error) {
+                saveStatus.textContent = 'Could not save. Browser storage may be unavailable.';
+                saveStatus.classList.remove('text-success');
+                saveStatus.classList.add('text-warning');
+                console.error('Unable to save TaskFlow note:', error);
+                return false;
+            }
+        }
+
+        noteContent.addEventListener('input', () => {
+            updateCharacterCount();
+            saveNote(true);
+        });
+
+        document.getElementById('saveNoteButton').addEventListener('click', () => saveNote(false));
+
+        document.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+                event.preventDefault();
+                document.getElementById('saveNoteButton').click();
+            }
+        });
+    </script>
+</body>
+
+</html>

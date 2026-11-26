@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savor - Advanced Recipe Finder</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --accent: #fb923c;
+            --accent-dark: #c2410c;
+            --accent-hover: #9a3412;
+            --accent-soft: #2a1b11;
+            --surface: #18181b;
+            --surface-border: #34302b;
+        }
+
+        body {
+            background-color: #11100e;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-custom-black {
+            background-color: #000000;
+        }
+
+        .text-purple-custom {
+            color: var(--accent);
+        }
+
+        .bg-purple-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        .btn-purple-custom {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-purple-custom:hover {
+            background-color: var(--accent-hover);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(251, 146, 60, 0.3);
+        }
+
+        .btn-outline-purple {
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-outline-purple:hover,
+        .btn-outline-purple.active {
+            background-color: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        /* Recipe Cards */
+        .recipe-card {
+            background: linear-gradient(150deg, #211a14, var(--surface));
+            border: 1px solid var(--surface-border);
+            border-radius: 1rem;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .recipe-img {
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+        }
+
+        /* Form styling */
+        .form-control,
+        .form-select {
+            background-color: #18181b;
+            border-color: #27272a;
+            color: #ffffff;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #18181b;
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 0 0 0.25rem rgba(251, 146, 60, 0.2);
+        }
+
+        /* Custom Checkbox */
+        .form-check-input:checked {
+            background-color: var(--accent-dark);
+            border-color: var(--accent);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 0.25rem rgba(251, 146, 60, 0.2);
+        }
+
+        .cart-panel {
+            background-color: var(--surface);
+            color: #ffffff;
+        }
+
+        .delivery-step {
+            position: relative;
+            padding-left: 1.75rem;
+            padding-bottom: 1rem;
+            border-left: 2px solid var(--surface-border);
+        }
+
+        .delivery-step:last-child {
+            border-left-color: transparent;
+            padding-bottom: 0;
+        }
+
+        .delivery-step::before {
+            content: "";
+            position: absolute;
+            left: -0.5rem;
+            top: 0.15rem;
+            width: 0.9rem;
+            height: 0.9rem;
+            border-radius: 50%;
+            background: #45403b;
+        }
+
+        .delivery-step.is-complete::before {
+            background: var(--accent);
+        }
+
+        .store-message {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 1100;
+            max-width: min(28rem, calc(100vw - 2rem));
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--accent);
+            border-radius: 0.75rem;
+            background: #24190f;
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: translateY(0.5rem);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .store-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 575.98px) {
+            .filter-selects {
+                flex-direction: column;
+            }
+
+            .filter-selects .form-select {
+                width: 100% !important;
+            }
+
+            .recipe-card .card-body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-dark bg-custom-black border-bottom border-dark py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-purple-custom fs-4" href="#">
+                <i class="bi bi-journal-richtext me-2"></i>Savor
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-purple position-relative" type="button" id="cartToggleButton"
+                    aria-label="Open meal cart">
+                    <i class="bi bi-cart3"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                        id="cartCount">0</span>
+                </button>
+                <button class="btn btn-outline-warning btn-sm d-none" type="button" id="trackOrderButton">
+                    <i class="bi bi-truck me-1"></i> Track order
+                </button>
+                <a href="index.html" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left me-1"></i>
+                    Portfolio</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container py-4">
+
+        <!-- Search & Filter Controls -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-7">
+                <form class="input-group" id="recipeSearchForm">
+                    <span class="input-group-text bg-dark border-secondary text-secondary"><i
+                            class="bi bi-search"></i></span>
+                    <input type="search" class="form-control" id="recipeSearch"
+                        placeholder="Search by recipe name or ingredients (e.g. Pasta, Chicken, Garlic)...">
+                    <button class="btn btn-purple-custom px-4" type="submit">Find Recipes</button>
+                </form>
+            </div>
+
+            <div class="col-lg-5 filter-selects d-flex gap-2 justify-content-lg-end">
+                <select class="form-select w-auto" id="prepFilter" aria-label="Filter by preparation time">
+                    <option value="all" selected>All Prep Times</option>
+                    <option value="15">Under 15 Mins</option>
+                    <option value="30">Under 30 Mins</option>
+                </select>
+                <select class="form-select w-auto" id="dietFilter" aria-label="Filter by diet">
+                    <option value="all" selected>All Diets</option>
+                    <option value="high-protein">High Protein</option>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="keto">Keto</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Filter Tags -->
+        <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom border-dark">
+            <button class="btn btn-outline-purple btn-sm active" type="button" data-category="all">All Recipes</button>
+            <button class="btn btn-outline-purple btn-sm" type="button" data-category="breakfast">Breakfast</button>
+            <button class="btn btn-outline-purple btn-sm" type="button" data-category="lunch-dinner">Lunch &amp; Dinner</button>
+            <button class="btn btn-outline-purple btn-sm" type="button" data-category="dessert">Desserts</button>
+            <button class="btn btn-outline-purple btn-sm" type="button" data-category="quick">Quick &amp; Easy</button>
+            <button class="btn btn-outline-purple btn-sm" type="button" data-category="high-protein">High Protein</button>
+            <button class="btn btn-outline-purple btn-sm" type="button" data-category="vegetarian">Vegetarian</button>
+            <button class="btn btn-outline-purple btn-sm" type="button" data-category="keto">Keto</button>
+        </div>
+
+        <!-- Recipe Cards Grid -->
+        <p class="small text-secondary mb-3" id="recipeResults" aria-live="polite"></p>
+        <div class="row g-4" id="recipeGrid"></div>
+        <div class="text-center mt-4">
+            <button type="button" class="btn btn-outline-purple px-4" id="loadMoreRecipes">
+                Load more recipes
+            </button>
+        </div>
+    </main>
+
+    <div class="modal fade" id="recipeDetailsModal" tabindex="-1" aria-labelledby="recipeDetailsTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom fw-bold" id="recipeDetailsTitle">Recipe details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close recipe details"></button>
+                </div>
+                <div class="modal-body" id="recipeDetailsBody"></div>
+                <div class="modal-footer border-dark">
+                    <span class="text-purple-custom fw-bold me-auto" id="recipeDetailsPrice"></span>
+                    <button class="btn btn-purple-custom" type="button" id="addRecipeFromDetails">
+                        <i class="bi bi-cart-plus me-1"></i> Add to cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1: Avocado & Egg Power Salad -->
+    <div class="modal fade" id="recipeModal1" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom fw-bold"><i class="bi bi-book me-2"></i>Avocado & Egg
+                        Power Salad</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-5">
+                            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80"
+                                class="img-fluid rounded border border-secondary mb-3" alt="Salad Detail">
+                            <div class="bg-custom-black p-3 rounded border border-dark text-secondary small">
+                                <p class="mb-1"><strong class="text-white">Prep Time:</strong> 10 mins</p>
+                                <p class="mb-1"><strong class="text-white">Cook Time:</strong> 5 mins</p>
+                                <p class="mb-0"><strong class="text-white">Servings:</strong> 2 portions</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <h6 class="text-purple-custom fw-bold mb-3"><i class="bi bi-list-check me-2"></i>Ingredients
+                                Checklist</h6>
+                            <div class="d-flex flex-column gap-2 mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m1_ing1">
+                                    <label class="form-check-label text-light small" for="m1_ing1">2 Large organic eggs
+                                        (poached or boiled)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m1_ing2">
+                                    <label class="form-check-label text-light small" for="m1_ing2">1 Ripe Haas avocado
+                                        (sliced)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m1_ing3">
+                                    <label class="form-check-label text-light small" for="m1_ing3">1 Cup fresh cherry
+                                        tomatoes (halved)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m1_ing4">
+                                    <label class="form-check-label text-light small" for="m1_ing4">2 Cups mixed salad
+                                        greens</label>
+                                </div>
+                            </div>
+
+                            <h6 class="text-purple-custom fw-bold mb-2"><i
+                                    class="bi bi-card-checklist me-2"></i>Preparation Steps</h6>
+                            <ol class="text-secondary small ps-3">
+                                <li class="mb-2">Wash and lay out the mixed salad greens in a serving bowl.</li>
+                                <li class="mb-2">Add sliced avocados and cherry tomatoes over the greens.</li>
+                                <li class="mb-2">Top with freshly prepared eggs and drizzle olive oil vinaigrette.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Garlic Butter Parmesan Pasta -->
+    <div class="modal fade" id="recipeModal2" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom fw-bold"><i class="bi bi-book me-2"></i>Garlic Butter
+                        Parmesan Pasta</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-5">
+                            <img src="https://images.unsplash.com/photo-1621996346565-e3d5d6281288?auto=format&fit=crop&w=600&q=80"
+                                class="img-fluid rounded border border-secondary mb-3" alt="Pasta Detail">
+                            <div class="bg-custom-black p-3 rounded border border-dark text-secondary small">
+                                <p class="mb-1"><strong class="text-white">Prep Time:</strong> 10 mins</p>
+                                <p class="mb-1"><strong class="text-white">Cook Time:</strong> 15 mins</p>
+                                <p class="mb-0"><strong class="text-white">Servings:</strong> 3 portions</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <h6 class="text-purple-custom fw-bold mb-3"><i class="bi bi-list-check me-2"></i>Ingredients
+                                Checklist</h6>
+                            <div class="d-flex flex-column gap-2 mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m2_ing1">
+                                    <label class="form-check-label text-light small" for="m2_ing1">250g Penne or
+                                        Fettuccine pasta</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m2_ing2">
+                                    <label class="form-check-label text-light small" for="m2_ing2">4 Cloves garlic
+                                        (minced)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m2_ing3">
+                                    <label class="form-check-label text-light small" for="m2_ing3">1/2 Cup unsalted
+                                        butter & olive oil</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m2_ing4">
+                                    <label class="form-check-label text-light small" for="m2_ing4">1/2 Cup freshly
+                                        grated Parmesan cheese</label>
+                                </div>
+                            </div>
+
+                            <h6 class="text-purple-custom fw-bold mb-2"><i
+                                    class="bi bi-card-checklist me-2"></i>Preparation Steps</h6>
+                            <ol class="text-secondary small ps-3">
+                                <li class="mb-2">Boil pasta in salted water until al dente, reserving 1/2 cup pasta
+                                    water.</li>
+                                <li class="mb-2">Melt butter in a pan over medium heat and sauté minced garlic until
+                                    fragrant.</li>
+                                <li class="mb-2">Toss pasta into garlic butter, mix in Parmesan cheese, and garnish with
+                                    parsley.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Spiced Chicken Tacos -->
+    <div class="modal fade" id="recipeModal3" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom fw-bold"><i class="bi bi-book me-2"></i>Spiced Chicken
+                        Tacos</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-5">
+                            <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=600&q=80"
+                                class="img-fluid rounded border border-secondary mb-3" alt="Tacos Detail">
+                            <div class="bg-custom-black p-3 rounded border border-dark text-secondary small">
+                                <p class="mb-1"><strong class="text-white">Prep Time:</strong> 10 mins</p>
+                                <p class="mb-1"><strong class="text-white">Cook Time:</strong> 10 mins</p>
+                                <p class="mb-0"><strong class="text-white">Servings:</strong> 4 tacos</p>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <h6 class="text-purple-custom fw-bold mb-3"><i class="bi bi-list-check me-2"></i>Ingredients
+                                Checklist</h6>
+                            <div class="d-flex flex-column gap-2 mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m3_ing1">
+                                    <label class="form-check-label text-light small" for="m3_ing1">300g Chicken breast
+                                        (cubed or shredded)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m3_ing2">
+                                    <label class="form-check-label text-light small" for="m3_ing2">4 Small corn or flour
+                                        tortillas</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m3_ing3">
+                                    <label class="form-check-label text-light small" for="m3_ing3">1 Tbsp taco seasoning
+                                        & fresh lime juice</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="m3_ing4">
+                                    <label class="form-check-label text-light small" for="m3_ing4">Fresh cilantro, pico
+                                        de gallo & sliced jalapeños</label>
+                                </div>
+                            </div>
+
+                            <h6 class="text-purple-custom fw-bold mb-2"><i
+                                    class="bi bi-card-checklist me-2"></i>Preparation Steps</h6>
+                            <ol class="text-secondary small ps-3">
+                                <li class="mb-2">Season chicken with spices and sear in a hot skillet until fully
+                                    cooked.</li>
+                                <li class="mb-2">Warm tortillas in a dry pan until lightly charred and pliable.</li>
+                                <li class="mb-2">Assemble by topping tortillas with chicken, pico de gallo, cilantro,
+                                    and fresh lime juice.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end cart-panel" tabindex="-1" id="mealCart" aria-labelledby="mealCartTitle">
+        <div class="offcanvas-header border-bottom border-dark">
+            <h5 class="offcanvas-title text-purple-custom" id="mealCartTitle">
+                <i class="bi bi-basket2 me-2"></i>Your meal cart
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
+                aria-label="Close cart"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div class="flex-grow-1" id="cartItems" aria-live="polite">
+                <p class="text-secondary">Your cart is empty. Add a meal to get started.</p>
+            </div>
+            <div class="border-top border-dark pt-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Subtotal</span><strong id="cartSubtotal">$0.00</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-secondary">Delivery</span><span>$2.99</span>
+                </div>
+                <button class="btn btn-purple-custom w-100" type="button" id="checkoutButton" disabled>
+                    Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom" id="checkoutTitle">Checkout</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close checkout"></button>
+                </div>
+                <form id="checkoutForm">
+                    <div class="modal-body">
+                        <div class="alert bg-custom-black border border-warning text-light small">
+                            Demo checkout only. Payment and delivery are simulated; no money is charged.
+                        </div>
+                        <div class="mb-3">
+                            <label for="customerName" class="form-label">Name</label>
+                            <input class="form-control" id="customerName" autocomplete="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="customerEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="customerEmail" autocomplete="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="deliveryAddress" class="form-label">Delivery address</label>
+                            <input class="form-control" id="deliveryAddress" autocomplete="street-address" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="paymentMethod" class="form-label">Payment method</label>
+                            <select class="form-select" id="paymentMethod" required>
+                                <option value="" selected disabled>Choose a payment method</option>
+                                <option value="card">Debit / credit card (demo only)</option>
+                                <option value="cash">Cash on delivery (demo only)</option>
+                            </select>
+                            <small class="text-secondary">No card number, PIN, or security code is requested.</small>
+                        </div>
+                        <div class="mb-3" id="checkoutItems" aria-live="polite"></div>
+                        <div class="d-flex justify-content-between border-top border-secondary pt-3">
+                            <strong>Total including delivery</strong>
+                            <strong id="checkoutTotal">$0.00</strong>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-dark">
+                        <button class="btn btn-purple-custom w-100" type="submit">Proceed to payment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom" id="paymentTitle">Review payment</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close payment"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert bg-custom-black border border-warning text-light small">
+                        Demo payment only. This button will not charge you or send payment to a provider.
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Payment method</span><strong id="paymentMethodSummary"></strong>
+                    </div>
+                    <div class="d-flex justify-content-between border-top border-secondary pt-3">
+                        <strong>Total</strong><strong id="paymentTotal"></strong>
+                    </div>
+                </div>
+                <div class="modal-footer border-dark">
+                    <button class="btn btn-outline-light" type="button" id="backToCheckoutButton">Back</button>
+                    <button class="btn btn-purple-custom" type="button" id="confirmPaymentButton">Send demo payment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="orderReceivedModal" tabindex="-1" aria-labelledby="orderReceivedTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-dark">
+                    <h5 class="modal-title text-purple-custom" id="orderReceivedTitle">Order received!</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close order receipt"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-secondary">Received! Your demo order is recorded on this page; no payment was charged or sent to a restaurant.</p>
+                    <div class="bg-custom-black rounded p-3 mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Order reference</span><strong id="orderReference"></strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Payment method</span><strong id="receiptPaymentMethod"></strong>
+                        </div>
+                        <div class="small mb-2" id="receiptItems"></div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Subtotal</span><span id="receiptSubtotal"></span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Delivery</span><span>$2.99</span>
+                        </div>
+                        <div class="d-flex justify-content-between border-top border-secondary pt-2">
+                            <strong>Total</strong><strong id="receiptTotal"></strong>
+                        </div>
+                        <p class="small text-warning mt-3 mb-0" id="receiptPaymentStatus">Demo receipt only — no payment was charged.</p>
+                    </div>
+                    <h6 class="fw-bold mb-3"><i class="bi bi-truck me-2 text-purple-custom"></i>Delivery tracker</h6>
+                    <div class="delivery-step is-complete">
+                        <strong>Order received</strong><div class="small text-secondary">Demo order recorded in this page.</div>
+                    </div>
+                    <div class="delivery-step">
+                        <strong>Preparing</strong><div class="small text-secondary">Waiting for restaurant confirmation.</div>
+                    </div>
+                    <div class="delivery-step">
+                        <strong>On the way</strong><div class="small text-secondary">No courier is connected in this demo.</div>
+                    </div>
+                    <div class="delivery-step">
+                        <strong>Delivered</strong><div class="small text-secondary">Live delivery updates need a backend.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-dark">
+                    <button class="btn btn-purple-custom" type="button" data-bs-dismiss="modal">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="store-message" id="storeMessage" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Footer -->
+    <footer class="border-top border-dark py-3 bg-custom-black text-center text-secondary small mt-5">
+        <p class="mb-0">&copy; 2026 Savor Recipe Finder. Built by Iyamu Mitchelle.</p>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const recipes = [
+            {
+                id: 'power-salad',
+                name: 'Avocado & Egg Power Salad',
+                description: 'Poached eggs, ripe avocado, cherry tomatoes and crisp greens with a lemon vinaigrette.',
+                image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+                category: 'lunch-dinner',
+                diets: ['high-protein', 'vegetarian', 'keto', 'quick'],
+                prep: 15,
+                rating: 4.9,
+                price: 10.50,
+                ingredients: ['2 eggs', '1 ripe avocado', '1 cup cherry tomatoes', '2 cups mixed salad greens', 'Lemon vinaigrette'],
+                steps: ['Wash and arrange the salad greens.', 'Add sliced avocado and halved tomatoes.', 'Top with cooked eggs and drizzle with vinaigrette.']
+            },
+            {
+                id: 'garlic-pasta',
+                name: 'Garlic Butter Parmesan Pasta',
+                description: 'Penne tossed with garlic butter, fresh herbs and aged parmesan.',
+                image: 'https://images.unsplash.com/photo-1621996346565-e3d5d6281288?auto=format&fit=crop&w=600&q=80',
+                category: 'lunch-dinner',
+                diets: ['vegetarian'],
+                prep: 25,
+                rating: 4.8,
+                price: 9.50,
+                ingredients: ['250 g penne', '4 garlic cloves', '3 tbsp butter', '1/2 cup parmesan', 'Fresh parsley'],
+                steps: ['Cook pasta until al dente and reserve a little pasta water.', 'Sauté garlic in butter until fragrant.', 'Toss pasta with parmesan, parsley and a splash of pasta water.']
+            },
+            {
+                id: 'chicken-tacos',
+                name: 'Spiced Chicken Tacos',
+                description: 'Seasoned grilled chicken with lime slaw and fresh pico de gallo.',
+                image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=600&q=80',
+                category: 'lunch-dinner',
+                diets: ['high-protein', 'quick'],
+                prep: 20,
+                rating: 4.7,
+                price: 11.25,
+                ingredients: ['300 g chicken breast', '4 tortillas', 'Taco seasoning', '1 lime', 'Cabbage slaw and pico de gallo'],
+                steps: ['Season and cook chicken through in a hot skillet.', 'Warm tortillas in a dry pan.', 'Fill tortillas with chicken, slaw, pico de gallo and lime.']
+            },
+            {
+                id: 'blueberry-oats',
+                name: 'Blueberry Overnight Oats',
+                description: 'Creamy oats with blueberries, chia and a touch of maple.',
+                image: '',
+                category: 'breakfast',
+                diets: ['vegetarian', 'quick'],
+                prep: 10,
+                rating: 4.8,
+                price: 6.50,
+                ingredients: ['1/2 cup rolled oats', '1/2 cup milk', '1/3 cup blueberries', '1 tsp chia seeds', 'Maple syrup'],
+                steps: ['Stir oats, milk and chia together in a jar.', 'Chill overnight or for at least 4 hours.', 'Top with blueberries and maple syrup before serving.']
+            },
+            {
+                id: 'spinach-omelet',
+                name: 'Spinach & Feta Omelet',
+                description: 'Fluffy eggs folded around baby spinach and tangy feta.',
+                image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80',
+                category: 'breakfast',
+                diets: ['high-protein', 'vegetarian', 'keto', 'quick'],
+                prep: 12,
+                rating: 4.9,
+                price: 7.50,
+                ingredients: ['3 eggs', '1 cup baby spinach', '2 tbsp crumbled feta', '1 tsp olive oil', 'Black pepper'],
+                steps: ['Whisk eggs with pepper.', 'Wilt spinach in a lightly oiled pan.', 'Add eggs, cook gently, then fold in feta and serve.']
+            },
+            {
+                id: 'yogurt-bowl',
+                name: 'Greek Yogurt Protein Bowl',
+                description: 'Thick Greek yogurt with berries, toasted nuts and honey.',
+                image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80',
+                category: 'breakfast',
+                diets: ['high-protein', 'vegetarian', 'quick'],
+                prep: 8,
+                rating: 4.8,
+                price: 7.99,
+                ingredients: ['1 cup Greek yogurt', '1/2 cup mixed berries', '2 tbsp toasted almonds', '1 tbsp honey'],
+                steps: ['Spoon yogurt into a bowl.', 'Add berries and toasted almonds.', 'Finish with a drizzle of honey.']
+            },
+            {
+                id: 'breakfast-burrito',
+                name: 'Sunrise Breakfast Burrito',
+                description: 'Scrambled eggs, black beans, salsa and avocado wrapped to go.',
+                image: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=600&q=80',
+                category: 'breakfast',
+                diets: ['high-protein'],
+                prep: 22,
+                rating: 4.7,
+                price: 8.50,
+                ingredients: ['2 eggs', '1 tortilla', '1/3 cup black beans', '2 tbsp salsa', '1/4 avocado'],
+                steps: ['Warm the beans and scramble the eggs.', 'Layer eggs, beans, salsa and avocado on the tortilla.', 'Fold in the sides and roll into a burrito.']
+            },
+            {
+                id: 'lemon-salmon',
+                name: 'Lemon Herb Salmon Plate',
+                description: 'Roasted salmon with lemon, herbs and a crisp cucumber salad.',
+                image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=600&q=80',
+                category: 'lunch-dinner',
+                diets: ['high-protein', 'keto'],
+                prep: 28,
+                rating: 4.9,
+                price: 14.25,
+                ingredients: ['1 salmon fillet', '1 lemon', 'Fresh dill', '1 cucumber', '1 tbsp olive oil'],
+                steps: ['Season salmon with lemon, dill and olive oil.', 'Roast until opaque and flaky.', 'Serve with sliced cucumber and lemon wedges.']
+            },
+            {
+                id: 'tofu-quinoa',
+                name: 'Crispy Tofu Quinoa Bowl',
+                description: 'Golden tofu over quinoa with crunchy vegetables and sesame dressing.',
+                image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80',
+                category: 'lunch-dinner',
+                diets: ['high-protein', 'vegetarian'],
+                prep: 27,
+                rating: 4.6,
+                price: 10.75,
+                ingredients: ['150 g firm tofu', '1/2 cup quinoa', '1 cup mixed vegetables', '1 tbsp sesame dressing'],
+                steps: ['Cook quinoa according to the package.', 'Pan-sear tofu cubes until crisp.', 'Serve over quinoa with vegetables and sesame dressing.']
+            },
+            {
+                id: 'chia-pudding',
+                name: 'Chocolate Chia Pudding',
+                description: 'Silky cocoa chia pudding with fresh raspberries.',
+                image: 'https://images.unsplash.com/photo-1511715112108-9accb7c1c859?auto=format&fit=crop&w=600&q=80',
+                category: 'dessert',
+                diets: ['vegetarian', 'keto', 'quick'],
+                prep: 10,
+                rating: 4.7,
+                price: 6.25,
+                ingredients: ['3 tbsp chia seeds', '3/4 cup milk', '1 tbsp cocoa powder', 'Raspberries', 'Vanilla'],
+                steps: ['Whisk chia, milk, cocoa and vanilla together.', 'Chill until thick, stirring once after 10 minutes.', 'Top with raspberries and serve cold.']
+            },
+            {
+                id: 'banana-bites',
+                name: 'Banana Oat Energy Bites',
+                description: 'Soft banana, oats and peanut butter rolled into bite-sized treats.',
+                image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80',
+                category: 'dessert',
+                diets: ['vegetarian', 'quick'],
+                prep: 15,
+                rating: 4.6,
+                price: 5.99,
+                ingredients: ['1 ripe banana', '1 cup rolled oats', '2 tbsp peanut butter', '1 tbsp dark chocolate chips'],
+                steps: ['Mash banana and mix with oats and peanut butter.', 'Fold in chocolate chips.', 'Roll into bites and chill until firm.']
+            },
+            {
+                id: 'berry-parfait',
+                name: 'Berry Yogurt Parfait',
+                description: 'Layers of berries, protein-rich yogurt and crunchy granola.',
+                image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80',
+                category: 'dessert',
+                diets: ['high-protein', 'vegetarian', 'quick'],
+                prep: 7,
+                rating: 4.8,
+                price: 6.75,
+                ingredients: ['3/4 cup Greek yogurt', '1/2 cup strawberries and blueberries', '1/4 cup granola', '1 tsp honey'],
+                steps: ['Spoon yogurt into a glass.', 'Layer with berries and granola.', 'Finish with honey and serve chilled.']
+            }
+        ];
+
+        const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+        const cart = new Map();
+        const deliveryFee = 2.99;
+        const pageSize = 6;
+        let visibleLimit = pageSize;
+        let selectedCategory = 'all';
+        let currentRecipeId = null;
+        let lastOrder = null;
+        let pendingOrder = null;
+        let messageTimer;
+
+        function showMessage(message) {
+            const messageElement = document.getElementById('storeMessage');
+            messageElement.textContent = message;
+            messageElement.classList.add('show');
+            window.clearTimeout(messageTimer);
+            messageTimer = window.setTimeout(() => messageElement.classList.remove('show'), 3500);
+        }
+
+        function recipeMatchesCategory(recipe) {
+            if (selectedCategory === 'all') return true;
+            if (selectedCategory === 'quick') return recipe.prep <= 20;
+            if (['high-protein', 'vegetarian', 'keto'].includes(selectedCategory)) {
+                return recipe.diets.includes(selectedCategory);
+            }
+            return recipe.category === selectedCategory;
+        }
+
+        function getFilteredRecipes() {
+            const query = document.getElementById('recipeSearch').value.trim().toLowerCase();
+            const prepValue = document.getElementById('prepFilter').value;
+            const dietValue = document.getElementById('dietFilter').value;
+
+            return recipes.filter((recipe) => {
+                const searchable = [recipe.name, recipe.description, ...recipe.ingredients].join(' ').toLowerCase();
+                const matchesPrep = prepValue === 'all' || recipe.prep < Number(prepValue);
+                const matchesDiet = dietValue === 'all' || recipe.diets.includes(dietValue);
+                return searchable.includes(query)
+                    && recipeMatchesCategory(recipe)
+                    && matchesPrep
+                    && matchesDiet;
+            });
+        }
+
+        function renderRecipes() {
+            const filtered = getFilteredRecipes();
+            const visible = filtered.slice(0, visibleLimit);
+            const recipeGrid = document.getElementById('recipeGrid');
+
+            document.getElementById('recipeResults').textContent =
+                'Showing ' + visible.length + ' of ' + filtered.length + ' recipes';
+            document.getElementById('loadMoreRecipes').classList.toggle('d-none', visible.length >= filtered.length);
+
+            if (visible.length === 0) {
+                recipeGrid.innerHTML = '<div class="col-12"><p class="text-secondary">No recipes match those filters. Try another category or search.</p></div>';
+                return;
+            }
+
+            recipeGrid.innerHTML = visible.map((recipe) => {
+                const categoryLabel = recipe.category === 'lunch-dinner'
+                    ? 'Lunch & Dinner'
+                    : recipe.category.charAt(0).toUpperCase() + recipe.category.slice(1);
+                const dietBadges = recipe.diets.slice(0, 2).map((diet) => {
+                    const label = diet.replace('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+                    return '<span class="badge text-bg-dark border border-secondary">' + label + '</span>';
+                }).join('');
+
+                return `
+                    <div class="col-md-6 col-lg-4">
+                        <article class="card recipe-card h-100 text-white">
+                            <img src="${recipe.image}" class="card-img-top recipe-img" alt="${recipe.name}">
+                            <div class="card-body d-flex flex-column p-4">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <span class="badge bg-purple-custom">${categoryLabel}</span>
+                                    <span class="text-secondary small"><i class="bi bi-clock me-1"></i>${recipe.prep} min</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 mb-2">${dietBadges}</div>
+                                <h5 class="card-title fw-bold text-white mb-2">${recipe.name}</h5>
+                                <p class="card-text text-secondary small flex-grow-1">${recipe.description}</p>
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-dark mt-2">
+                                    <span class="text-warning small"><i class="bi bi-star-fill me-1"></i>${recipe.rating.toFixed(1)}</span>
+                                    <strong class="text-purple-custom">${money.format(recipe.price)}</strong>
+                                </div>
+                                <div class="d-flex gap-2 mt-3">
+                                    <button class="btn btn-outline-purple btn-sm flex-fill" type="button"
+                                        data-view-recipe="${recipe.id}">Recipe details</button>
+                                    <button class="btn btn-purple-custom btn-sm flex-fill" type="button"
+                                        data-add-recipe="${recipe.id}"><i class="bi bi-cart-plus"></i> Add</button>
+                                </div>
+                            </div>
+                        </article>
+                    </div>`;
+            }).join('');
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const items = Array.from(cart.values());
+            const subtotal = items.reduce((sum, item) => {
+                const recipe = recipes.find((entry) => entry.id === item.id);
+                return sum + recipe.price * item.quantity;
+            }, 0);
+            const total = subtotal + (items.length ? deliveryFee : 0);
+            document.getElementById('cartCount').textContent =
+                items.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartSubtotal').textContent = money.format(subtotal);
+            document.getElementById('checkoutTotal').textContent = money.format(total);
+            document.getElementById('checkoutButton').disabled = items.length === 0;
+            document.getElementById('checkoutItems').innerHTML = items.map((item) => {
+                const recipe = recipes.find((entry) => entry.id === item.id);
+                return '<div class="d-flex justify-content-between small mb-1"><span>'
+                    + item.quantity + ' × ' + recipe.name + '</span><span>'
+                    + money.format(recipe.price * item.quantity) + '</span></div>';
+            }).join('');
+
+            if (!items.length) {
+                cartItems.innerHTML = '<p class="text-secondary">Your cart is empty. Add a meal to get started.</p>';
+                return;
+            }
+
+            cartItems.innerHTML = items.map((item) => {
+                const recipe = recipes.find((entry) => entry.id === item.id);
+                return `
+                    <div class="d-flex gap-2 align-items-center justify-content-between border-bottom border-dark pb-3 mb-3">
+                        <div class="d-flex gap-2 align-items-center">
+                            <img src="${recipe.image}" alt="" width="56" height="56" class="rounded object-fit-cover">
+                            <div><strong class="d-block">${recipe.name}</strong>
+                                <small class="text-secondary">${money.format(recipe.price)} each</small></div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-sm btn-outline-light" type="button" data-cart-change="-1"
+                                data-cart-recipe="${item.id}" aria-label="Remove one ${recipe.name}">−</button>
+                            <span>${item.quantity}</span>
+                            <button class="btn btn-sm btn-outline-light" type="button" data-cart-change="1"
+                                data-cart-recipe="${item.id}" aria-label="Add one ${recipe.name}">+</button>
+                            <button class="btn btn-sm text-warning" type="button" data-cart-remove="${item.id}"
+                                aria-label="Remove ${recipe.name} from cart"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function addRecipeToCart(recipeId) {
+            const existing = cart.get(recipeId);
+            cart.set(recipeId, { id: recipeId, quantity: existing ? existing.quantity + 1 : 1 });
+            updateCart();
+            showMessage(recipes.find((recipe) => recipe.id === recipeId).name + ' added to your cart.');
+        }
+
+        document.querySelectorAll('[data-category]').forEach((button) => {
+            button.addEventListener('click', () => {
+                selectedCategory = button.dataset.category;
+                document.querySelectorAll('[data-category]').forEach((filterButton) => {
+                    filterButton.classList.toggle('active', filterButton === button);
+                });
+                visibleLimit = pageSize;
+                renderRecipes();
+            });
+        });
+
+        document.getElementById('recipeSearchForm').addEventListener('submit', (event) => {
+            event.preventDefault();
+            visibleLimit = pageSize;
+            renderRecipes();
+        });
+        document.getElementById('recipeSearch').addEventListener('input', () => {
+            visibleLimit = pageSize;
+            renderRecipes();
+        });
+        document.getElementById('prepFilter').addEventListener('change', renderRecipes);
+        document.getElementById('dietFilter').addEventListener('change', renderRecipes);
+        document.getElementById('loadMoreRecipes').addEventListener('click', () => {
+            visibleLimit += pageSize;
+            renderRecipes();
+        });
+
+        document.getElementById('recipeGrid').addEventListener('click', (event) => {
+            const addButton = event.target.closest('[data-add-recipe]');
+            const viewButton = event.target.closest('[data-view-recipe]');
+            if (addButton) {
+                addRecipeToCart(addButton.dataset.addRecipe);
+            } else if (viewButton) {
+                const recipe = recipes.find((entry) => entry.id === viewButton.dataset.viewRecipe);
+                currentRecipeId = recipe.id;
+                document.getElementById('recipeDetailsTitle').textContent = recipe.name;
+                document.getElementById('recipeDetailsPrice').textContent = money.format(recipe.price);
+                document.getElementById('recipeDetailsBody').innerHTML = `
+                    <div class="row g-4">
+                        <div class="col-md-5">
+                            <img src="${recipe.image}" alt="${recipe.name}" class="img-fluid rounded mb-3">
+                            <p class="text-secondary small mb-0"><i class="bi bi-clock me-1"></i>Ready in ${recipe.prep} minutes</p>
+                        </div>
+                        <div class="col-md-7">
+                            <p class="text-secondary">${recipe.description}</p>
+                            <h6 class="text-purple-custom">Ingredients</h6>
+                            <ul class="text-secondary small">${recipe.ingredients.map((item) => '<li class="mb-1">' + item + '</li>').join('')}</ul>
+                            <h6 class="text-purple-custom mt-3">Preparation</h6>
+                            <ol class="text-secondary small">${recipe.steps.map((step) => '<li class="mb-2">' + step + '</li>').join('')}</ol>
+                        </div>
+                    </div>`;
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('recipeDetailsModal')).show();
+            }
+        });
+
+        document.getElementById('addRecipeFromDetails').addEventListener('click', () => {
+            if (currentRecipeId) addRecipeToCart(currentRecipeId);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('recipeDetailsModal')).hide();
+        });
+
+        document.getElementById('cartItems').addEventListener('click', (event) => {
+            const changeButton = event.target.closest('[data-cart-change]');
+            const removeButton = event.target.closest('[data-cart-remove]');
+            if (removeButton) {
+                cart.delete(removeButton.dataset.cartRemove);
+            } else if (changeButton) {
+                const item = cart.get(changeButton.dataset.cartRecipe);
+                item.quantity += Number(changeButton.dataset.cartChange);
+                if (item.quantity <= 0) cart.delete(item.id);
+            } else {
+                return;
+            }
+            updateCart();
+        });
+
+        document.getElementById('checkoutButton').addEventListener('click', () => {
+            if (!cart.size) return;
+            const cartPanel = bootstrap.Offcanvas.getInstance(document.getElementById('mealCart'));
+            if (cartPanel) cartPanel.hide();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('checkoutModal')).show();
+        });
+
+        document.getElementById('cartToggleButton').addEventListener('click', () => {
+            bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('mealCart')).show();
+        });
+
+        document.getElementById('checkoutForm').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            if (!form.reportValidity() || !cart.size) return;
+
+            const items = Array.from(cart.values());
+            const subtotal = items.reduce((sum, item) => {
+                const recipe = recipes.find((entry) => entry.id === item.id);
+                return sum + recipe.price * item.quantity;
+            }, 0);
+            const paymentMethod = document.getElementById('paymentMethod');
+            pendingOrder = {
+                reference: 'SAV-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+                paymentMethod: paymentMethod.selectedOptions[0].textContent,
+                paymentMethodValue: paymentMethod.value,
+                items: items.map((item) => {
+                    const recipe = recipes.find((entry) => entry.id === item.id);
+                    return { name: recipe.name, quantity: item.quantity, total: recipe.price * item.quantity };
+                }),
+                subtotal,
+                total: subtotal + deliveryFee
+            };
+            document.getElementById('paymentMethodSummary').textContent = pendingOrder.paymentMethod;
+            document.getElementById('paymentTotal').textContent = money.format(pendingOrder.total);
+            document.getElementById('confirmPaymentButton').textContent =
+                pendingOrder.paymentMethodValue === 'cash' ? 'Confirm cash order' : 'Send demo payment';
+
+            const checkoutModal = document.getElementById('checkoutModal');
+            checkoutModal.addEventListener('hidden.bs.modal', () => {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('paymentModal')).show();
+            }, { once: true });
+            bootstrap.Modal.getOrCreateInstance(checkoutModal).hide();
+        });
+
+        document.getElementById('backToCheckoutButton').addEventListener('click', () => {
+            const paymentModal = document.getElementById('paymentModal');
+            paymentModal.addEventListener('hidden.bs.modal', () => {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('checkoutModal')).show();
+            }, { once: true });
+            bootstrap.Modal.getOrCreateInstance(paymentModal).hide();
+        });
+
+        document.getElementById('confirmPaymentButton').addEventListener('click', () => {
+            if (!pendingOrder) return;
+            lastOrder = {
+                ...pendingOrder,
+                paymentStatus: pendingOrder.paymentMethodValue === 'cash'
+                    ? 'Cash on delivery selected — no payment was collected in this demo.'
+                    : 'Demo payment submitted — no real charge was made.'
+            };
+            pendingOrder = null;
+
+            document.getElementById('orderReference').textContent = lastOrder.reference;
+            document.getElementById('receiptPaymentMethod').textContent = lastOrder.paymentMethod;
+            document.getElementById('receiptItems').innerHTML = lastOrder.items.map((item) =>
+                '<div class="d-flex justify-content-between mb-1"><span>' + item.quantity + ' × ' + item.name
+                + '</span><span>' + money.format(item.total) + '</span></div>'
+            ).join('');
+            document.getElementById('receiptSubtotal').textContent = money.format(lastOrder.subtotal);
+            document.getElementById('receiptTotal').textContent = money.format(lastOrder.total);
+            document.getElementById('receiptPaymentStatus').textContent = lastOrder.paymentStatus;
+            document.getElementById('trackOrderButton').classList.remove('d-none');
+
+            const paymentModal = document.getElementById('paymentModal');
+            paymentModal.addEventListener('hidden.bs.modal', () => {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('orderReceivedModal')).show();
+            }, { once: true });
+            bootstrap.Modal.getOrCreateInstance(paymentModal).hide();
+            document.getElementById('checkoutForm').reset();
+            cart.clear();
+            updateCart();
+        });
+
+        document.getElementById('trackOrderButton').addEventListener('click', () => {
+            if (lastOrder) {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('orderReceivedModal')).show();
+            }
+        });
+
+        renderRecipes();
+        updateCart();
+    </script>
+</body>
+
+</html>

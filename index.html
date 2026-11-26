@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mitchelle Portfolio</title>
+    <link href="/bootstrap 5.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+        }
+
+        .bg-custom-black {
+            background-color: #000000;
+        }
+
+        .text-purple-custom {
+            color: #a855f7;
+        }
+
+        .btn-purple-custom {
+            background-color: #a855f7;
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-purple-custom:hover {
+            background-color: #9333ea;
+            color: #ffffff;
+        }
+
+        .section-divider {
+            border-bottom: 1px solid #222222;
+        }
+
+        .card-custom {
+            background-color: #18181b;
+            border: 1px solid #27272a;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+            border-color: #a855f7;
+        }
+
+        .project-card {
+            --accent: #a855f7;
+            --accent-dark: #7e22ce;
+            --card-tint: #18181b;
+            background:
+                linear-gradient(145deg, color-mix(in srgb, var(--accent) 10%, var(--card-tint)), var(--card-tint));
+            border-color: color-mix(in srgb, var(--accent) 38%, #27272a);
+        }
+
+        .project-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 18%, transparent);
+        }
+
+        .project-card .card-title {
+            color: var(--accent) !important;
+        }
+
+        .project-card .project-button {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #ffffff;
+            border: none;
+        }
+
+        .project-card .project-button:hover {
+            filter: brightness(1.12);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .project-card .badge {
+            border-color: color-mix(in srgb, var(--accent) 45%, #27272a) !important;
+        }
+
+        .project-card-1 { --accent: #38bdf8; --accent-dark: #0369a1; --card-tint: #111827; }
+        .project-card-2 { --accent: #f472b6; --accent-dark: #be185d; --card-tint: #21131a; }
+        .project-card-3 { --accent: #34d399; --accent-dark: #047857; --card-tint: #101d19; }
+        .project-card-4 { --accent: #60a5fa; --accent-dark: #1d4ed8; --card-tint: #111827; }
+        .project-card-5 { --accent: #fb923c; --accent-dark: #c2410c; --card-tint: #211711; }
+        .project-card-6 { --accent: #facc15; --accent-dark: #a16207; --card-tint: #201d12; }
+        .project-card-7 { --accent: #c4b5fd; --accent-dark: #7c3aed; --card-tint: #1b1726; }
+        .project-card-8 { --accent: #2dd4bf; --accent-dark: #0f766e; --card-tint: #10201e; }
+
+        .project-card-7 .project-button {
+            background: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        .project-card-7 .project-button:hover {
+            background: #6d28d9;
+            color: #ffffff;
+        }
+
+        @media screen and (max-width: 767.98px) {
+            html {
+                scroll-padding-top: 5rem;
+            }
+
+            body {
+                overflow-x: hidden;
+            }
+
+            section[id] {
+                scroll-margin-top: 5rem;
+            }
+
+            #profile {
+                min-height: auto !important;
+                padding-top: 6rem !important;
+                padding-bottom: 3rem !important;
+            }
+
+            #profile .display-4 {
+                font-size: clamp(2rem, 8vw, 3rem);
+                line-height: 1.15;
+            }
+
+            #profile .profile-img-container img {
+                width: 150px !important;
+                height: 150px !important;
+            }
+
+            #about,
+            #details,
+            #projects,
+            #contact {
+                padding-top: 3rem !important;
+                padding-bottom: 3rem !important;
+            }
+
+            #projects .row.g-4 {
+                --bs-gutter-x: 1rem;
+                --bs-gutter-y: 1rem;
+            }
+
+            #contact .d-flex > .btn {
+                flex: 1 1 10rem;
+                text-align: center;
+            }
+        }
+
+        @media screen and (max-width: 375px) {
+            .navbar-brand {
+                font-size: 1rem;
+            }
+
+            .navbar-toggler {
+                padding: 0.25rem 0.5rem;
+            }
+
+            #profile .display-4 {
+                font-size: 1.9rem;
+            }
+
+            #profile .profile-img-container img {
+                width: 130px !important;
+                height: 130px !important;
+            }
+
+            #contact .d-flex > .btn {
+                flex-basis: 100%;
+            }
+        }
+
+        @media screen and (max-width: 767.98px) and (orientation: landscape) and (max-height: 500px) {
+            #profile {
+                padding-top: 5rem !important;
+            }
+
+            #profile .profile-img-container img {
+                width: 110px !important;
+                height: 110px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-custom-black fixed-top border-bottom border-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-purple-custom" href="#profile">Portfolio</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="#profile">Profile</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#details">Details</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Section -->
+    <section id="profile" class="container py-5 mt-5 section-divider min-vh-100 d-flex align-items-center">
+        <div class="row w-100 align-items-center">
+            <div class="col-lg-8 text-center text-lg-start mb-4 mb-lg-0">
+                <h1 class="display-4 fw-bold text-purple-custom mb-3">Iyamu Irenonsen Mitchelle</h1>
+                <p class="lead text-white mb-4">Computer Science Undergraduate & Frontend Developer</p>
+                <a href="#contact" class="btn btn-purple-custom px-4 py-2 fw-semibold">Get in Touch</a>
+            </div>
+            <div class="col-lg-4 d-flex justify-content-center">
+                <div class="rounded-circle border border-2 border-purple-500 p-2 bg-gradient">
+                    <img src="SummitPic copy.jpeg" alt="Profile Picture"
+                        class="rounded-circle img-fluid shadow-sm border border-3 border-white"
+                        style="width:200px; height:200px; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="container py-5 section-divider">
+        <div class="row w-100">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="text-purple-custom mb-3">About Me</h2>
+                <p class="text-light">I am a student at Caleb University focusing on software development and
+                    programming. I am passionate about solving problems and turning creative ideas into functional digital projects.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Details & Skills Section -->
+    <section id="details" class="container py-5 section-divider">
+        <div class="row w-100">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="text-purple-custom mb-3">Details & Skills</h2>
+                <p class="text-light mb-2"><strong>Programming Languages:</strong> C++, Java, HTML5, CSS, Bootstrap, GitHub</p>
+                <p class="text-light"><strong>Focus:</strong> Frontend Web Development</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="container py-5 section-divider">
+        <div class="row w-100 mb-4">
+            <div class="col-lg-12 text-center">
+                <h2 class="text-purple-custom mb-2">Frontend Projects</h2>
+                <p class="text-secondary">A collection of web applications styled with HTML5, CSS3, and Bootstrap 5.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Project 1: TechVault E-Commerce -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-custom project-card project-card-1 text-white p-3">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-purple-custom">TechVault E-Commerce</h5>
+                        <p class="card-text text-secondary small flex-grow-1">Advanced tech store featuring sticky
+                            filter sidebars, quick-view modals, interactive cart offcanvas, and product carousels.
+                        </p>
+                        <div class="mt-3">
+                            <span class="badge bg-dark border border-secondary text-light mb-2">HTML5</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">CSS3</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">Bootstrap 5</span>
+                            <a href="ecommerce.html" target="_blank"
+                                class="btn project-button btn-sm w-100 mt-2">View
+                                Project</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 2 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-custom project-card project-card-2 text-white p-3">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-purple-custom">Interactive Quiz App UI</h5>
+                        <p class="card-text text-secondary small flex-grow-1">A clean, dark-mode quiz platform dashboard
+                            layout featuring progress bars, customizable badges, and score displays.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-dark border border-secondary text-light mb-2">HTML</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">CSS</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">Bootstrap 5</span>
+                            <a href="quiz.html" class="btn project-button btn-sm w-100 mt-2">View
+                                Project</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 3 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-custom project-card project-card-3 text-white p-3">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-purple-custom">Personal Analytics Dashboard</h5>
+                        <p class="card-text text-secondary small flex-grow-1">An admin panel layout featuring sidebar
+                            menu navigation, responsive stats widgets, and customized data cards.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-dark border border-secondary text-light mb-2">HTML</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">CSS Grid</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">Bootstrap 5</span>
+                            <a href="analytics.html" class="btn project-button btn-sm w-100 mt-2">View
+                                Project</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 4 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-custom project-card project-card-4 text-white p-3">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-purple-custom">Weather App Interface</h5>
+                        <p class="card-text text-secondary small flex-grow-1">A minimal forecast interface layout with
+                            hourly/daily cards, dynamic search input components, and custom icons.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-dark border border-secondary text-light mb-2">HTML</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">CSS</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">Bootstrap 5</span>
+                            <a href="weather.html" class="btn project-button btn-sm w-100 mt-2">View
+                                Project</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 5 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-custom project-card project-card-5 text-white p-3">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-purple-custom">Recipe Finder Layout</h5>
+                        <p class="card-text text-secondary small flex-grow-1">A food portal featuring responsive filter
+                            tabs, detailed recipe card views, and custom ingredient checklists.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-dark border border-secondary text-light mb-2">HTML</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">CSS</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">Bootstrap 5</span>
+                            <a href="recipe.html" class="btn project-button btn-sm w-100 mt-2">View
+                                Project</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 6 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-custom project-card project-card-6 text-white p-3">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-purple-custom">Task Tracker Board</h5>
+                        <p class="card-text text-secondary small flex-grow-1">A productivity UI mockup with task
+                            columns, priority color tags, drag-and-drop placeholder visualizer, and form inputs.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-dark border border-secondary text-light mb-2">HTML</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">CSS Flexbox</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">Bootstrap 5</span>
+                            <a href="tasktracker.html" class="btn project-button btn-sm w-100 mt-2">View
+                                Project</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 7 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-custom project-card project-card-7 text-white p-3">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-purple-custom">SaaS Product Pricing Table</h5>
+                        <p class="card-text text-secondary small flex-grow-1">A modern landing page module displaying
+                            tiered pricing plans with feature checklist components and subscription toggles.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-dark border border-secondary text-light mb-2">HTML</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">CSS</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">Bootstrap 5</span>
+                            <a href="pricing.html" class="btn project-button btn-sm w-100 mt-2">View
+                                Project</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 8 -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-custom project-card project-card-8 text-white p-3">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-purple-custom">Event Registration Portal</h5>
+                        <p class="card-text text-secondary small flex-grow-1">An event page featuring countdown banner
+                            components, schedule tabs, dynamic forms, and Bootstrap validation layout.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-dark border border-secondary text-light mb-2">HTML</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">CSS</span>
+                            <span class="badge bg-dark border border-secondary text-light mb-2">Bootstrap 5</span>
+                            <a href="event-registration.html" class="btn project-button btn-sm w-100 mt-2">View
+                                Project</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="container py-5 mb-5">
+        <div class="row w-100">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="text-purple-custom mb-3">Contact</h2>
+                <p class="text-light mb-4">Have questions or want to collaborate? Send me an email or visit my external
+                    project links.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="mailto:example@email.com" class="btn btn-purple-custom px-4 py-2 fw-semibold">Send
+                        Email</a>
+                    <a href="https://www.linkedin.com/in/mitchelle-iyamu-807a63343?utm_source=profile&utm_medium"
+                        target="_blank" class="btn btn-outline-light px-4 py-2 fw-semibold">Linkedin</a>
+                    <a href="https://github.com/Mitchelle679" target="_blank"
+                        class="btn btn-outline-light px-4 py-2 fw-semibold">External Webpage</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-neutral-900 py-8 px-6 text-center text-neutral-500 text-sm">
+        <p>&copy; 2026 Iyamu Mitchelle. All rights reserved.</p>
+    </footer>
+
+    <script src="/bootstrap 5.3/js/bootstrap.bundle.js"></script>
+</body>
+
+</html>
